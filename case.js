@@ -1,12 +1,12 @@
 /* Case data for the "Claude" dev network.
    Update this file when the money moves: change HEAD and add the hop to FLOW. */
 window.CASE = {
-  updated: '2026-12-18T05:55:00Z',
+  updated: '2026-12-18T13:06:54Z',
   head: {
-    addr: '4CynDNTQekWnE66srbvofNhpwFzj1fmuyXofUb6Au4q3',
+    addr: '6PfcytbZLuQY6xhBB78NbaKpWvCNykm65w8mvu3hfwra',
     sol: 2344.97,
     note: 'Main money (2,345 SOL + USDC). Still hopping through throwaway wallets.',
-    path: ['5JuwoQxjzU1ZKsHwgXedQsD2eMpsCq1SEAH6kiWCkK4e', '12eEbENqUPRb2QakZ2mUyVfCpoGznfnbVotRHjSCPZVV', 'VPDsrYpVCwGYrb21LcrntS7jNAPdRudwwZhrBNBcM3s', '4CynDNTQekWnE66srbvofNhpwFzj1fmuyXofUb6Au4q3']
+    path: ['5JuwoQxjzU1ZKsHwgXedQsD2eMpsCq1SEAH6kiWCkK4e', '12eEbENqUPRb2QakZ2mUyVfCpoGznfnbVotRHjSCPZVV', 'VPDsrYpVCwGYrb21LcrntS7jNAPdRudwwZhrBNBcM3s', '4CynDNTQekWnE66srbvofNhpwFzj1fmuyXofUb6Au4q3', '6PfcytbZLuQY6xhBB78NbaKpWvCNykm65w8mvu3hfwra']
   },
   stats: { cashedUsd: '~$143K', moving: '2,345', coins: 2 },
   wallets: [
@@ -21,7 +21,8 @@ window.CASE = {
     ['5JuwoQxjzU1ZKsHwgXedQsD2eMpsCq1SEAH6kiWCkK4e', 'Split point'],
     ['12eEbENqUPRb2QakZ2mUyVfCpoGznfnbVotRHjSCPZVV', 'Main money hop 1'],
     ['VPDsrYpVCwGYrb21LcrntS7jNAPdRudwwZhrBNBcM3s', 'Main money hop 2'],
-    ['4CynDNTQekWnE66srbvofNhpwFzj1fmuyXofUb6Au4q3', 'Main money NOW'],
+    ['4CynDNTQekWnE66srbvofNhpwFzj1fmuyXofUb6Au4q3', 'Main money hop 3'],
+    ['6PfcytbZLuQY6xhBB78NbaKpWvCNykm65w8mvu3hfwra', 'Main money NOW'],
     ['6zGbLLt4bWFGLa34aV5AshqGmJVCg9hgPMaWPnDCt7WW', 'New wallet 1 (paid bots)'],
     ['CVhJtDqbAyGLRo6iQk3qkSbHje92zPQyzpvX5YzSY1Xz', 'New wallet 2'],
     ['8ajs2fiE8aEqJDjiBGRYKULYfbXHHMdF8EzmBYPp1Com', 'New wallet 3'],
@@ -82,7 +83,9 @@ window.CASE = {
         { arrow: '', flow: true },
         { node: 'new', a: 'VPDsrYpVCwGYrb21LcrntS7jNAPdRudwwZhrBNBcM3s', ic: '→', t: 'Hop 2', d: 'Passed 2,345 SOL on through a temporary token account. Empty.', amt: '2,345', sub: 'passed on' },
         { arrow: '2,345 SOL', flow: true },
-        { node: 'head', a: '4CynDNTQekWnE66srbvofNhpwFzj1fmuyXofUb6Au4q3', ic: 'NOW', t: 'Money is here now', d: 'Latest wallet holding / forwarding the main 2,345 SOL. Being watched.', amt: '2,345 SOL', sub: '+ USDC', tag: 'LIVE' }
+        { node: 'new', a: '4CynDNTQekWnE66srbvofNhpwFzj1fmuyXofUb6Au4q3', ic: '→', t: 'Hop 3', d: 'Passed 2,345 SOL on through a temporary token account. Empty.', amt: '2,345', sub: 'passed on' },
+        { arrow: '', flow: true },
+        { node: 'head', a: '6PfcytbZLuQY6xhBB78NbaKpWvCNykm65w8mvu3hfwra', ic: 'NOW', t: 'Money is here now', d: 'Latest wallet holding / forwarding the main 2,345 SOL. Being watched.', amt: '2,345 SOL', sub: '+ USDC', tag: 'LIVE' }
       ],
       fanTitle: '5 new wallets funded at the split',
       fan: [
