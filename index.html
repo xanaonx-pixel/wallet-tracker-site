@@ -2,647 +2,635 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Wallet Tracker</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#4D2B17">
+<title>Watchtower · Solana Wallet Watcher</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
-:root{--gold:#BC9459;--brown:#4D2B17;--char:#4D4E56;--ink:#fff;--dim:color-mix(in srgb,#fff 68%,#4D4E56);--line:color-mix(in srgb,#BC9459 30%,#4D4E56);--panel:color-mix(in srgb,#4D2B17 85%,#4D4E56)}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--char);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;height:100vh;display:flex;flex-direction:column;overflow:hidden}
-button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer;border:0;border-radius:8px;padding:9px 14px;background:var(--gold);color:var(--brown);font-weight:600;min-height:40px}
-button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
-button:disabled{opacity:.5;cursor:default}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-input,select,textarea{background:var(--brown);border:1px solid var(--line);border-radius:8px;padding:9px 12px;min-height:40px;font-size:15px}
-a{color:var(--gold)}
+:root{--gold:#BC9459;--brown:#4D2B17;--char:#4D4E56;--ink:#fff;--mut:rgba(255,255,255,.62);--line:rgba(188,148,89,.22);--glass:rgba(255,255,255,.045);--glass2:rgba(188,148,89,.08);--r:16px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-.mono{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;overflow-wrap:anywhere}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.addr{cursor:pointer;font-family:ui-monospace,Menlo,Consolas,monospace;border-bottom:1px dashed #BC9459;padding:0 1px}
-.addr:active{background:#BC9459;color:#4D2B17}
-#copyToast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#BC9459;color:#4D2B17;font-weight:600;padding:10px 18px;border-radius:999px;opacity:0;transition:.2s;pointer-events:none;z-index:9999}
-#copyToast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+a.ghost{color:var(--ink)!important;background:var(--glass)}
+.form .pill{flex:0 0 auto}
+html,body{margin:0;height:100%}
+body{font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--brown);overflow:hidden;font-size:14px}
+body:before{content:"";position:fixed;inset:-20%;z-index:-2;background:
+ radial-gradient(40% 35% at 15% 10%,color-mix(in srgb,var(--gold) 28%,transparent),transparent 70%),
+ radial-gradient(45% 40% at 90% 85%,color-mix(in srgb,var(--gold) 16%,transparent),transparent 70%),
+ linear-gradient(160deg,var(--brown) 0%,color-mix(in srgb,var(--brown) 55%,var(--char)) 55%,var(--char) 100%);
+ animation:drift 24s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(3%,-2%) rotate(2deg)}}
+#stars{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.55}
+a{color:var(--gold)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;padding:10px 14px;background:var(--gold);color:var(--brown);font-weight:700;transition:transform .12s,filter .2s}
+button:active{transform:scale(.96)}button:disabled{opacity:.5;cursor:default}
+button.ghost{background:var(--glass);color:var(--ink);border:1px solid var(--line);font-weight:600}
+button.ghost:hover{border-color:var(--gold)}
+button.sm{padding:6px 10px;font-size:12px;border-radius:9px}
+input,select,textarea{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:10px 12px;outline:none;min-width:0}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 25%,transparent)}
+select option{background:var(--brown)}
+.mono,.addr{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12.5px}
+.addr{cursor:pointer;color:var(--gold);border-bottom:1px dashed color-mix(in srgb,var(--gold) 60%,transparent);white-space:nowrap}
+.addr:active{background:var(--gold);color:var(--brown)}
+.muted{color:var(--mut)}
+/* layout */
+.app{display:grid;grid-template-columns:230px 1fr;height:100dvh}
+aside.nav{border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;gap:4px;background:rgba(0,0,0,.0);backdrop-filter:blur(10px)}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 18px}
+.brand b{font-size:18px;letter-spacing:.12em}
+.brand small{display:block;color:var(--mut);font-size:10.5px;letter-spacing:.18em}
+.radar{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--gold);position:relative;overflow:hidden;flex:none;box-shadow:0 0 18px color-mix(in srgb,var(--gold) 45%,transparent)}
+.radar:before{content:"";position:absolute;inset:0;background:conic-gradient(from 0deg,transparent 0 300deg,color-mix(in srgb,var(--gold) 85%,transparent));animation:spin 2.4s linear infinite}
+.radar:after{content:"";position:absolute;inset:40%;border-radius:50%;background:var(--gold)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.nb{display:flex;align-items:center;gap:10px;background:none;color:var(--mut);font-weight:600;text-align:left;padding:11px 12px;border-radius:12px}
+.nb svg{width:19px;height:19px;flex:none}
+.nb[aria-selected=true]{background:var(--glass2);color:var(--ink);box-shadow:inset 3px 0 0 var(--gold)}
+.nb .badge{margin-left:auto}
+.badge{background:var(--gold);color:var(--brown);border-radius:99px;font-size:11px;font-weight:800;padding:1px 7px;min-width:20px;text-align:center}
+.badge:empty{display:none}
+.navfoot{margin-top:auto;display:grid;gap:8px}
+.status{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut);padding:0 8px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--char);flex:none}
+.dot.on{background:var(--gold);box-shadow:0 0 0 0 var(--gold);animation:ping 1.6s infinite}
+@keyframes ping{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--gold) 70%,transparent)}100%{box-shadow:0 0 0 9px transparent}}
+main{overflow:hidden;position:relative}
+.view{display:none;height:100%;overflow:auto;padding:22px 26px 120px}
+.view.on{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+.vh{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.vh h1{margin:0;font-size:24px;letter-spacing:-.01em}
+.vh p{margin:2px 0 0;color:var(--mut)}
+.vh .sp{flex:1}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:var(--r);padding:16px;backdrop-filter:blur(14px)}
+.card h3{margin:0 0 10px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+.grid{display:grid;gap:14px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:4px 0;align-items:center}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pill{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:99px;padding:3px 9px;font-size:11.5px;color:var(--mut)}
+.pill.hot{border-color:var(--gold);color:var(--brown);background:var(--gold);font-weight:700}
+.pill.warn{border-color:var(--gold);color:var(--gold)}
+.form{display:flex;gap:8px;flex-wrap:wrap}.form input{flex:1 1 260px}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.stat{padding:14px}.stat b{display:block;font-size:22px}.stat span{color:var(--mut);font-size:12px}
+/* feed */
+.feed{display:grid;gap:10px}
+.tok{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:12px;border-radius:14px;background:var(--glass);border:1px solid var(--line);animation:pop .35s ease}
+.tok.flag{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 0 24px color-mix(in srgb,var(--gold) 35%,transparent)}
+@keyframes pop{from{opacity:0;transform:translateY(-8px) scale(.98)}}
+.tok img,.tok .ph{width:52px;height:52px;border-radius:12px;object-fit:cover;background:var(--glass2);display:grid;place-items:center;font-weight:800;color:var(--gold)}
+.tok .nm{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tok .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
+.tok .acts{display:flex;flex-direction:column;gap:6px}
+/* graph */
+.split{display:grid;grid-template-columns:1fr 360px;gap:14px;height:calc(100dvh - 160px);min-height:520px}
+.gwrap{position:relative;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--char) 80%,transparent),color-mix(in srgb,var(--brown) 70%,transparent))}
+.gwrap svg{width:100%;height:100%;display:block;touch-action:none}
+.tip{position:absolute;display:none;pointer-events:none;background:var(--brown);border:1px solid var(--gold);border-radius:10px;padding:8px 10px;font-size:12px;max-width:280px;z-index:4}
+.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:var(--mut)}
+.empty b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
+.side{overflow:auto;display:grid;gap:12px;align-content:start;padding-bottom:20px}
+.prog{display:none;margin:10px 0}.prog.on{display:block}
+.bar{height:4px;background:var(--glass);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
+.meter{height:8px;border-radius:9px;background:var(--glass);overflow:hidden;margin:8px 0}.meter b{display:block;height:100%;background:linear-gradient(90deg,var(--gold),#fff)}
+.cl{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:8px;border-radius:10px;cursor:pointer}
+.cl:hover,.cl.sel{background:var(--glass2)}
+.cl .g{width:30px;height:30px;border-radius:50%;background:var(--gold);color:var(--brown);display:grid;place-items:center;font-weight:800;font-size:12px}
+.flag{color:var(--gold);font-weight:700;font-size:11px}
+/* watch */
+.wl{display:grid;gap:8px}
+.wi{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--glass);border:1px solid var(--line)}
+.wi .lb{font-weight:600}
+.alerts{display:grid;gap:8px}
+.al{padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--glass);animation:pop .3s}
+.al.big{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,transparent)}
+.al .t{font-weight:700}.al .w{font-size:11.5px;color:var(--mut);margin-top:4px}
+.two{display:grid;grid-template-columns:1.1fr .9fr;gap:14px}
+/* AI */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{background:var(--glass2);border:1px solid var(--line);color:var(--ink);font-weight:600;border-radius:99px;padding:8px 12px;font-size:12.5px}
+.chat{display:grid;gap:10px;margin-top:10px}
+.msg{padding:12px 14px;border-radius:14px;max-width:820px;line-height:1.55;white-space:pre-wrap}
+.msg.u{background:var(--gold);color:var(--brown);justify-self:end;font-weight:600}
+.msg.a{background:var(--glass);border:1px solid var(--line)}
+.aiform{display:flex;gap:8px;position:sticky;bottom:0;padding:10px 0;background:linear-gradient(transparent,var(--brown) 40%)}
+.aiform textarea{flex:1;resize:none;height:48px}
+/* case */
+.tl{position:relative;padding-left:22px}
+.tl:before{content:"";position:absolute;left:7px;top:4px;bottom:4px;width:2px;background:var(--line)}
+.st{position:relative;padding:0 0 14px}
+.st:before{content:"";position:absolute;left:-19px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--gold)}
+.st b{display:block}
+/* modal + toast */
+dialog{border:1px solid var(--gold);border-radius:18px;background:var(--brown);color:var(--ink);padding:20px;width:min(480px,94vw)}
+dialog::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(4px)}
+dialog label{display:block;font-weight:600;margin:12px 0 6px}dialog input,dialog select{width:100%}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);background:var(--gold);color:var(--brown);font-weight:700;padding:10px 18px;border-radius:99px;opacity:0;transition:.2s;pointer-events:none;z-index:99;max-width:92vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%)}
+#banner{position:fixed;top:12px;left:50%;transform:translate(-50%,-140%);z-index:98;background:var(--gold);color:var(--brown);padding:12px 18px;border-radius:14px;font-weight:700;box-shadow:0 10px 40px rgba(0,0,0,.4);transition:.3s;max-width:94vw;cursor:pointer}
+#banner.show{transform:translate(-50%,0)}
+.tabsm{display:none}
+@media (max-width:900px){
+ .app{grid-template-columns:1fr}
+ aside.nav{position:fixed;bottom:0;left:0;right:0;top:auto;z-index:20;flex-direction:row;padding:6px 6px calc(6px + env(safe-area-inset-bottom));border-right:0;border-top:1px solid var(--line);background:color-mix(in srgb,var(--brown) 88%,transparent);justify-content:space-around;gap:0}
+ .brand,.navfoot{display:none}
+ .nb{flex-direction:column;gap:3px;font-size:10.5px;padding:7px 6px;flex:1;align-items:center;position:relative}
+ .nb[aria-selected=true]{box-shadow:inset 0 2px 0 var(--gold)}
+ .nb .badge{position:absolute;top:2px;right:18%;margin:0}
+ .view{padding:14px 14px 110px}
+ .tabsm{display:flex;align-items:center;gap:10px;padding:10px 14px 0}
+ .tabsm .brand{display:flex;padding:0}.tabsm .sp{flex:1}
+ .split{grid-template-columns:1fr;height:auto}.gwrap{height:58vh}
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .two{grid-template-columns:1fr}
+ .tok{grid-template-columns:44px 1fr}.tok img,.tok .ph{width:44px;height:44px}.tok .acts{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}
+ main{height:calc(100dvh - 70px)}
+}
 </style>
 </head>
 <body>
+<canvas id="stars"></canvas>
+<div class="app">
+<aside class="nav" id="nav">
+  <div class="brand"><div class="radar"></div><div><b>WATCHTOWER</b><small>SOLANA WALLET WATCHER</small></div></div>
+  <button class="nb" data-v="live" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg><span>Live</span><span class="badge" id="bLive"></span></button>
+  <button class="nb" data-v="watch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Watch</span><span class="badge" id="bWatch"></span></button>
+  <button class="nb" data-v="scan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="9" r="5"/><circle cx="17" cy="15" r="4"/><circle cx="17" cy="5" r="2"/></svg><span>Scan</span></button>
+  <button class="nb" data-v="trace"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M6.5 7.5 11 16.5M17.5 7.5 13 16.5"/></svg><span>Trace</span></button>
+  <button class="nb" data-v="case"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span>Case</span></button>
+  <button class="nb" data-v="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg><span>AI</span></button>
+  <div class="navfoot">
+    <div class="status"><span class="dot" id="dPump"></span>pump.fun live feed</div>
+    <div class="status"><span class="dot" id="dHel"></span>Wallet watcher</div>
+    <button class="ghost" id="openSet">Settings</button>
+  </div>
+</aside>
+<main>
+  <div class="tabsm"><div class="brand"><div class="radar" style="width:28px;height:28px"></div><b style="font-size:15px">WATCHTOWER</b></div><span class="sp"></span><span class="dot" id="dPump2"></span><span class="dot" id="dHel2"></span><button class="ghost sm" id="openSet2">Settings</button></div>
 
-<style>
-header{display:flex;align-items:center;gap:16px;padding:10px 18px;background:var(--brown);border-bottom:1px solid var(--line);flex-wrap:wrap}
-header h1{margin:0;font-size:19px;font-weight:700;letter-spacing:-.01em}
-header h1 span{color:var(--gold)}
-nav{display:flex;gap:4px;margin-inline-start:12px}
-nav button{background:transparent;color:var(--dim);font-weight:500}
-nav button[aria-selected=true]{background:var(--gold);color:var(--brown);font-weight:600}
-header .sp{flex:1}
-#keyState{font-size:13px;color:var(--dim)}
-</style>
-<header>
-  <h1>Wallet <span>Tracker</span></h1>
-  <nav role="tablist">
-    <button role="tab" data-tab="bubble" aria-selected="true">Bubble Map</button>
-    <button role="tab" data-tab="trace" aria-selected="false">Wallet Trace</button>
-  </nav>
-  <div class="sp"></div>
-  <span id="keyState"></span>
-  <button class="ghost" id="openSettings">Settings</button>
-</header>
-
-<style>
-.view{flex:1;display:none;min-height:0}
-.view.on{display:grid;grid-template-columns:minmax(0,1fr) 360px}
-.stage{display:flex;flex-direction:column;min-height:0;border-inline-end:1px solid var(--line)}
-.bar{display:flex;gap:8px;padding:12px 16px;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--line)}
-.bar input{flex:1 1 280px}
-.graphWrap{position:relative;flex:1;min-height:300px}
-.graphWrap svg{position:absolute;inset:0;width:100%;height:100%;display:block}
-.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--dim);padding:24px;pointer-events:none}
-.empty b{display:block;color:var(--ink);font-size:20px;margin-bottom:6px}
-.progress{padding:8px 16px;font-size:13px;color:var(--dim);display:none;border-bottom:1px solid var(--line)}
-.progress.on{display:block}
-.progress i{display:block;height:4px;background:var(--brown);border-radius:4px;margin-top:6px;overflow:hidden}
-.progress i b{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
-.timeline{display:flex;gap:12px;align-items:center;padding:10px 16px;border-top:1px solid var(--line);font-size:13px;color:var(--dim)}
-.timeline input{flex:1;accent-color:var(--gold);padding:0;border:0;background:none;min-height:auto}
-.tip{position:absolute;pointer-events:none;background:var(--brown);border:1px solid var(--gold);border-radius:8px;padding:8px 10px;font-size:12.5px;display:none;max-width:280px;z-index:5}
-.legend{position:absolute;left:12px;bottom:10px;display:flex;gap:12px;font-size:12px;color:var(--dim);flex-wrap:wrap}
-.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:5px;vertical-align:-1px;background:var(--c);border:1px solid var(--b,transparent)}
-aside{overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:14px;background:var(--panel)}
-.card{background:var(--brown);border:1px solid var(--line);border-radius:12px;padding:14px}
-.card h3{margin:0 0 8px;font-size:14px;font-weight:600;color:var(--gold)}
-.big{font-size:22px;font-weight:700}
-.row{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;padding:3px 0}
-.row span:first-child{color:var(--dim)}
-.meter{height:10px;border-radius:6px;background:var(--char);overflow:hidden;margin:8px 0 4px}
-.meter b{display:block;height:100%;background:var(--gold)}
-.cl{display:flex;align-items:center;gap:10px;padding:8px;border-radius:8px;cursor:pointer;font-size:13.5px}
-.cl:hover,.cl.sel{background:color-mix(in srgb,var(--gold) 18%,transparent)}
-.cl .dot{width:28px;height:28px;border-radius:50%;background:var(--gold);color:var(--brown);display:grid;place-items:center;font-weight:700;font-size:12px;flex:none}
-.cl .pct{margin-inline-start:auto;font-weight:700}
-.ai p{margin:6px 0;font-size:13.5px}
-.ai ul{margin:6px 0;padding-inline-start:18px;font-size:13.5px}
-.ask{display:flex;gap:6px;margin-top:8px}
-.ask input{flex:1}
-.chat{display:flex;flex-direction:column;gap:6px;margin-top:8px;font-size:13.5px}
-.chat .q{color:var(--gold);font-weight:600}
-.muted{color:var(--dim);font-size:12.5px}
-.btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.btns button{padding:6px 10px;min-height:34px;font-size:13px}
-.flag{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:10px;background:var(--gold);color:var(--brown);font-weight:600;margin:2px 4px 2px 0}
-@media(max-width:900px){body{height:auto;overflow:auto}.view.on{grid-template-columns:1fr}.graphWrap{height:62vh}.stage{border:0}}
-</style>
-
-<!-- BUBBLE MAP -->
-<section class="view on" id="v-bubble">
-  <div class="stage">
-    <form class="bar" id="scanForm">
-      <input id="mint" placeholder="Paste a Solana token address (mint)" autocomplete="off" spellcheck="false">
-      <select id="topN" aria-label="Number of holders">
-        <option value="25">Top 25</option><option value="50" selected>Top 50</option><option value="100">Top 100</option>
-      </select>
-      <button id="scanBtn">Scan</button>
-      <button type="button" class="ghost" id="demoBtn">Try sample</button>
-    </form>
-    <div class="progress" id="prog"><span id="progTxt"></span><i><b id="progBar"></b></i></div>
-    <div class="graphWrap" id="gw">
-      <svg id="svg"></svg>
-      <div class="empty" id="empty"><div><b>See who really holds a token</b>Paste a token address and press Scan.<br>Bubbles are holders, size is their share, lines show how wallets are connected.</div></div>
-      <div class="tip" id="tip"></div>
-      <div class="legend" id="legend" hidden>
-        <span style="--c:var(--gold)">Connected group</span>
-        <span style="--c:color-mix(in srgb,#BC9459 30%,#4D4E56)">Single holder</span>
-        <span style="--c:transparent;--b:#fff">Pool / program</span>
-        <span style="--c:var(--brown);--b:var(--gold)">Funding wallet</span>
+  <!-- LIVE -->
+  <section class="view on" id="v-live">
+    <div class="vh"><div><h1>Live launches</h1><p>Every new pump.fun coin, the second it's created. Devs from your watchlist light up gold.</p></div><span class="sp"></span>
+      <button class="ghost sm" id="pauseFeed">Pause</button></div>
+    <div class="stats">
+      <div class="card stat"><b id="sNew">0</b><span>New coins this session</span></div>
+      <div class="card stat"><b id="sRate">0</b><span>Launches / minute</span></div>
+      <div class="card stat"><b id="sFlag">0</b><span>Flagged devs</span></div>
+      <div class="card stat"><b id="sMig">0</b><span>Graduated to AMM</span></div>
+    </div>
+    <div class="card" style="margin-bottom:12px">
+      <div class="form">
+        <input id="fQ" placeholder="Filter by name, symbol or dev address">
+        <select id="fMin"><option value="0">Any dev buy</option><option value="0.5">Dev buy ≥ 0.5 SOL</option><option value="2">Dev buy ≥ 2 SOL</option><option value="10">Dev buy ≥ 10 SOL</option></select>
+        <select id="fOnly"><option value="all">All coins</option><option value="flag">Flagged only</option><option value="mig">Graduated only</option></select>
+        <label class="pill" style="cursor:pointer;padding:8px 12px"><input type="checkbox" id="fDeep" style="margin:0;width:auto"> Auto-check who funded each dev</label>
       </div>
     </div>
-    <div class="timeline" id="tl" hidden>
-      <span>Funded by</span><input type="range" id="tlRange" min="0" max="1000" value="1000" aria-label="Timeline"><span id="tlTxt">All time</span>
-    </div>
-  </div>
-  <aside id="sideB">
-    <div class="card"><h3>How to use</h3><p class="muted" style="margin:0">1. Add your Helius key in Settings (free).<br>2. Paste a token address and press Scan.<br>3. Click a group or bubble to see details.<br>4. Ask the AI anything about the holders.</p></div>
-  </aside>
-</section>
+    <div class="feed" id="feed"><div class="card muted" id="feedEmpty">Connecting to pump.fun…</div></div>
+  </section>
 
-<!-- WALLET TRACE -->
-<section class="view" id="v-trace">
-  <div class="stage">
-    <form class="bar" id="traceForm">
-      <input id="wallet" placeholder="Paste a Solana wallet address" autocomplete="off" spellcheck="false">
-      <select id="levels" aria-label="Levels up">
-        <option value="1">1 level up</option><option value="2" selected>2 levels up</option><option value="3">3 levels up</option><option value="4">4 levels up</option>
-      </select>
-      <button id="traceBtn">Trace</button>
-      <button type="button" class="ghost" id="demoTrace">Try sample</button>
-    </form>
-    <div class="progress" id="prog2"><span id="progTxt2"></span><i><b id="progBar2"></b></i></div>
-    <div class="graphWrap">
-      <svg id="svg2"></svg>
-      <div class="empty" id="empty2"><div><b>Find a person's other wallets</b>Paste a wallet and press Trace.<br>We follow who funded it, then find other wallets the same funder paid.</div></div>
-      <div class="tip" id="tip2"></div>
+  <!-- WATCH -->
+  <section class="view" id="v-watch">
+    <div class="vh"><div><h1>Watchlist</h1><p>Real-time alerts when a watched wallet moves SOL, buys, sells or creates a coin.</p></div><span class="sp"></span>
+      <button class="ghost sm" id="notifBtn">Turn on phone alerts</button></div>
+    <div class="two">
+      <div class="grid">
+        <div class="card">
+          <h3>Add wallet</h3>
+          <form class="form" id="addForm"><input id="addAddr" placeholder="Wallet address"><input id="addLbl" placeholder="Label (optional)" style="flex:0 1 160px"><button>Watch</button></form>
+          <label class="pill" style="margin-top:10px;cursor:pointer"><input type="checkbox" id="autoFollow" style="margin:0;width:auto"> Auto-follow: watch any wallet they send ≥ <b id="afMin">0.5</b> SOL to</label>
+        </div>
+        <div class="card"><h3>Watching <span id="wCount" class="muted"></span></h3><div class="wl" id="wl"></div></div>
+      </div>
+      <div class="card"><h3>Alerts</h3><div class="btns" style="margin:0 0 10px"><button class="ghost sm" id="clrAl">Clear</button><button class="ghost sm" id="aiAl">AI summary</button></div><div class="alerts" id="alerts"><p class="muted">No alerts yet. Everything a watched wallet does shows up here instantly.</p></div></div>
     </div>
-  </div>
-  <aside id="sideT">
-    <div class="card"><h3>How it works</h3><p class="muted" style="margin:0">Every new wallet needs SOL to start. We look at the very first transaction to find who sent it. Wallets funded by the same source are often the same person. Exchanges fund thousands of wallets, so we stop there.</p></div>
-  </aside>
-</section>
+  </section>
 
-<style>
-dialog{background:var(--brown);color:var(--ink);border:1px solid var(--gold);border-radius:14px;padding:22px;width:min(480px,92vw)}
-dialog::backdrop{background:color-mix(in srgb,var(--char) 70%,transparent)}
-dialog h2{margin:0 0 6px;font-size:18px}
-dialog label{display:block;margin:14px 0 4px;font-weight:600;font-size:14px}
-dialog input{width:100%}
-</style>
-<dialog id="settings">
-  <h2>Settings</h2>
-  <p class="muted">Keys stay only on this computer (saved in your browser).</p>
-  <label for="kHelius">Helius API key (required)</label>
-  <input id="kHelius" type="password" autocomplete="off">
-  <p class="muted">Free key: <a href="https://dashboard.helius.dev" target="_blank" rel="noopener">dashboard.helius.dev</a></p>
-  <label for="kAnth">Anthropic API key (for AI)</label>
-  <input id="kAnth" type="password" autocomplete="off">
-  <p class="muted">Get one: <a href="https://console.anthropic.com" target="_blank" rel="noopener">console.anthropic.com</a></p>
-  <div class="btns" style="justify-content:flex-end;margin-top:18px">
-    <button class="ghost" id="clearIgnored" type="button">Reset ignored wallets</button>
-    <button id="saveKeys" type="button">Save</button>
-  </div>
+  <!-- SCAN -->
+  <section class="view" id="v-scan">
+    <div class="vh"><div><h1>Token scan</h1><p>See who really holds a coin. Bubbles are holders, lines show wallets owned by the same person.</p></div></div>
+    <form class="form" id="scanForm" style="margin-bottom:8px"><input id="mint" placeholder="Paste a token address (mint)"><select id="topN"><option>25</option><option selected>50</option><option>100</option></select><button id="scanBtn">Scan</button><button type="button" class="ghost" id="demoBtn">Sample</button></form>
+    <div class="prog" id="prog"><div class="muted" id="progTxt"></div><div class="bar"><i id="progBar"></i></div></div>
+    <div class="split">
+      <div class="gwrap" id="gw"><svg id="svg"></svg><div class="tip" id="tip"></div><div class="empty" id="empty"><div><b>Scan any coin</b>Paste a token address, or tap Scan on any launch in Live.</div></div></div>
+      <div class="side" id="sideB"></div>
+    </div>
+  </section>
+
+  <!-- TRACE -->
+  <section class="view" id="v-trace">
+    <div class="vh"><div><h1>Wallet trace</h1><p>Follow the money back: who funded this wallet, and which other wallets the same funder paid.</p></div></div>
+    <form class="form" id="traceForm" style="margin-bottom:8px"><input id="wallet" placeholder="Paste a wallet address"><select id="levels"><option value="2">2 levels</option><option value="4" selected>4 levels</option><option value="8">8 levels</option><option value="15">15 levels</option></select><button id="traceBtn">Trace</button></form>
+    <div class="prog" id="prog2"><div class="muted" id="progTxt2"></div><div class="bar"><i id="progBar2"></i></div></div>
+    <div class="split">
+      <div class="gwrap"><svg id="svg2"></svg><div class="tip" id="tip2"></div><div class="empty" id="empty2"><div><b>Trace any wallet</b>Paste a wallet address and choose how far back to go.</div></div></div>
+      <div class="side" id="sideT"></div>
+    </div>
+  </section>
+
+  <!-- CASE -->
+  <section class="view" id="v-case">
+    <div class="vh"><div><h1>Case file: "Claude" dev network</h1><p>Everything traced so far, in order. Tap any address to copy it.</p></div><span class="sp"></span><button id="watchCase">Watch every wallet in this case</button></div>
+    <div class="two">
+      <div class="card"><h3>Timeline</h3><div class="tl" id="caseTl"></div></div>
+      <div class="grid">
+        <div class="gwrap" style="height:460px"><svg id="svg3"></svg><div class="tip" id="tip3"></div></div>
+        <div class="card"><h3>Tricks used</h3><ul style="margin:0;padding-left:18px;line-height:1.7"><li>Single-use wallets that close right after forwarding</li><li>Temporary accounts (create + close) to hide the funder</li><li>Fake look-alike address (EFuECNEv…QFk6) to trick copy-paste</li><li>One distributor funding ~8 dev chains at once</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AI -->
+  <section class="view" id="v-ai">
+    <div class="vh"><div><h1>AI analyst</h1><p>Ask anything. It sees your watchlist, alerts, live launches and your latest scan and trace.</p></div></div>
+    <div class="chips" id="chips"></div>
+    <div class="chat" id="aiChat"></div>
+    <form class="aiform" id="aiForm"><textarea id="aiIn" placeholder="Ask about a coin, a wallet, or what the dev is doing…"></textarea><button>Send</button></form>
+  </section>
+</main>
+</div>
+
+<dialog id="set">
+  <h2 style="margin:0 0 4px">Settings</h2>
+  <p class="muted" style="margin:0">Keys stay in this browser only.</p>
+  <label>Helius API key <a href="https://dashboard.helius.dev" target="_blank" rel="noopener" style="font-weight:400">(get one free)</a></label><input id="kH" autocomplete="off">
+  <label>Anthropic API key (for AI) <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener" style="font-weight:400">(get one)</a></label><input id="kA" autocomplete="off">
+  <label>Alert sound</label><select id="kSnd"><option value="1">On</option><option value="0">Off</option></select>
+  <label>Auto-follow minimum (SOL)</label><input id="kAf" type="number" step="0.1" min="0.05">
+  <div class="btns" style="margin-top:16px"><button id="saveSet">Save</button><button class="ghost" id="closeSet" type="button">Close</button><button class="ghost" id="resetIgn" type="button">Reset exchange list</button></div>
 </dialog>
+<div id="toast"></div><div id="banner"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script>
-{
+"use strict";
+/* ============ basics ============ */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const short=a=>a?a.slice(0,4)+'…'+a.slice(-4):'?';
-const addrTag=a=>a?`<span class="addr" data-addr="${esc(a)}" title="Tap to copy">${esc(short(a))}</span>`:'?';
-async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch{const x=document.createElement('textarea');x.value=t;x.setAttribute('readonly','');x.style.position='fixed';x.style.opacity='0';document.body.appendChild(x);x.select();x.setSelectionRange(0,t.length);let ok=false;try{ok=document.execCommand('copy')}catch{}x.remove();return ok}}
-function toast(msg){let el=document.getElementById('copyToast');if(!el){el=document.createElement('div');el.id='copyToast';document.body.appendChild(el)}el.textContent=msg;el.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('show'),1400)}
-document.addEventListener('click',async e=>{const t=e.target.closest('[data-addr]');if(!t)return;e.preventDefault();e.stopPropagation();toast(await copyText(t.dataset.addr)?'Address copied':'Copy failed')},true);
+const addrTag=(a,full)=>a?`<span class="addr" data-addr="${esc(a)}" title="Tap to copy">${esc(full?a:short(a))}</span>`:'?';
 const fmtPct=p=>(p>=10?p.toFixed(1):p.toFixed(2))+'%';
 const fmtTime=t=>t?new Date(t*1000).toLocaleString([], {dateStyle:'medium',timeStyle:'short'}):'unknown';
+const ago=ms=>{const s=Math.max(0,Math.round((Date.now()-ms)/1000));return s<60?s+'s':s<3600?Math.floor(s/60)+'m':Math.floor(s/3600)+'h'};
+const sol=n=>n==null?'?':(n>=100?n.toFixed(0):n>=1?n.toFixed(2):n.toFixed(3));
 const SYS='11111111111111111111111111111111';
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('wt_'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('wt_'+k,JSON.stringify(v))}catch{}}};
 let keys=store.get('keys',{helius:'',anthropic:''});
+let cfg=store.get('cfg',{sound:1,afMin:.5,autoFollow:true,deep:false});
 let ignored=new Set(store.get('ignored',[]));
-
-/* ---------- settings ---------- */
-const keyState=()=>{$('keyState').textContent=keys.helius?(keys.anthropic?'Helius + AI ready':'Helius ready, AI off'):'Add your Helius key to scan'};
-keyState();
-$('openSettings').onclick=()=>{$('kHelius').value=keys.helius;$('kAnth').value=keys.anthropic;$('settings').showModal()};
-$('saveKeys').onclick=()=>{keys={helius:$('kHelius').value.trim(),anthropic:$('kAnth').value.trim()};store.set('keys',keys);keyState();$('settings').close()};
-$('clearIgnored').onclick=()=>{ignored=new Set();store.set('ignored',[]);$('clearIgnored').textContent='Done'};
-
-/* ---------- tabs ---------- */
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));
-  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.tab));
-  window.dispatchEvent(new Event('resize'));
-});
-
-/* ---------- network ---------- */
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch{const x=document.createElement('textarea');x.value=t;x.setAttribute('readonly','');x.style.position='fixed';x.style.opacity='0';document.body.appendChild(x);x.select();x.setSelectionRange(0,t.length);let ok=false;try{ok=document.execCommand('copy')}catch{}x.remove();return ok}}
+function toast(m){const e=$('toast');e.textContent=m;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),1600)}
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-addr]');if(!t)return;e.preventDefault();e.stopPropagation();toast(await copyText(t.dataset.addr)?'Address copied':'Copy failed')},true);
+
+/* stars */
+(()=>{const c=$('stars'),x=c.getContext('2d');let W,H,S=[];const rs=()=>{W=c.width=innerWidth;H=c.height=innerHeight;S=Array.from({length:Math.min(120,W/8)},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.3+.2,v:Math.random()*.25+.05}))};rs();addEventListener('resize',rs);
+ const f=()=>{x.clearRect(0,0,W,H);for(const s of S){s.y-=s.v;if(s.y<0){s.y=H;s.x=Math.random()*W}x.globalAlpha=.4+s.r/3;x.fillStyle=s.r>1.1?'#BC9459':'#fff';x.beginPath();x.arc(s.x,s.y,s.r,0,7);x.fill()}requestAnimationFrame(f)};if(!matchMedia('(prefers-reduced-motion: reduce)').matches)f()})();
+
+/* nav */
+function go(v){document.querySelectorAll('.nb').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));if(v==='live')$('bLive').textContent='';if(v==='watch')$('bWatch').textContent='';if(v==='case')drawCase();dispatchEvent(new Event('resize'))}
+document.querySelectorAll('.nb').forEach(b=>b.onclick=()=>go(b.dataset.v));
+
+/* settings */
+const openSet=()=>{$('kH').value=keys.helius;$('kA').value=keys.anthropic;$('kSnd').value=String(cfg.sound);$('kAf').value=cfg.afMin;$('set').showModal()};
+$('openSet').onclick=openSet;$('openSet2').onclick=openSet;$('closeSet').onclick=()=>$('set').close();
+$('saveSet').onclick=()=>{const old=keys.helius;keys={helius:$('kH').value.trim(),anthropic:$('kA').value.trim()};cfg.sound=+$('kSnd').value;cfg.afMin=Math.max(.05,+$('kAf').value||.5);store.set('keys',keys);saveCfg();$('set').close();toast('Saved');if(keys.helius!==old)Watch.connect()};
+$('resetIgn').onclick=()=>{ignored=new Set();store.set('ignored',[]);toast('Exchange list reset')};
+const saveCfg=()=>{store.set('cfg',cfg);$('afMin').textContent=cfg.afMin};
+$('autoFollow').checked=cfg.autoFollow;$('autoFollow').onchange=e=>{cfg.autoFollow=e.target.checked;saveCfg()};
+$('fDeep').checked=cfg.deep;$('fDeep').onchange=e=>{cfg.deep=e.target.checked;saveCfg()};saveCfg();
+const needKey=()=>{if(!keys.helius){openSet();toast('Add your Helius key first');return true}return false};
+
+/* alerts: sound, notification, banner */
+let actx;function beep(big){if(!cfg.sound)return;try{actx??=new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.connect(g);g.connect(actx.destination);o.frequency.value=big?880:620;g.gain.setValueAtTime(.001,actx.currentTime);g.gain.exponentialRampToValueAtTime(.25,actx.currentTime+.02);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+(big?.6:.25));o.start();o.stop(actx.currentTime+(big?.6:.25));if(big)setTimeout(()=>beep(false),180)}catch{}}
+function banner(txt,v){const b=$('banner');b.textContent=txt;b.classList.add('show');b.onclick=()=>{go(v||'watch');b.classList.remove('show')};clearTimeout(banner.t);banner.t=setTimeout(()=>b.classList.remove('show'),7000)}
+function notify(title,body){try{if('Notification' in window&&Notification.permission==='granted')new Notification(title,{body});navigator.vibrate?.([120,60,120])}catch{}}
+$('notifBtn').onclick=async()=>{if(!('Notification' in window)){toast('This browser has no notifications. Add the site to your home screen.');return}const p=await Notification.requestPermission();toast(p==='granted'?'Phone alerts on':'Alerts were blocked')};
+document.addEventListener('pointerdown',()=>{try{actx??=new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch{}},{once:true});
+
+/* ============ network ============ */
 let active=0;const queue=[];
 const limit=fn=>new Promise((res,rej)=>{queue.push({fn,res,rej});pump()});
-function pump(){while(active<4&&queue.length){const {fn,res,rej}=queue.shift();active++;fn().then(res,rej).finally(()=>{active--;pump()})}}
-async function call(url,opts){
-  for(let i=0;i<5;i++){
-    const r=await fetch(url,opts);
-    if(r.status===429||r.status>=500){await sleep(600*(i+1));continue}
-    if(!r.ok){const t=await r.text();throw new Error(r.status===401||r.status===403?'Helius key was rejected. Check Settings.':'Request failed ('+r.status+'): '+t.slice(0,120))}
-    return r.json();
-  }
-  throw new Error('Too many requests. Wait a minute and try again.');
-}
-const rpc=(method,params)=>limit(async()=>{
-  const j=await call('https://mainnet.helius-rpc.com/?api-key='+encodeURIComponent(keys.helius),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params})});
-  if(j.error)throw new Error(j.error.message||'RPC error');return j.result;
-});
+function pump(){while(active<6&&queue.length){const {fn,res,rej}=queue.shift();active++;fn().then(res,rej).finally(()=>{active--;pump()})}}
+async function call(url,opts){for(let i=0;i<5;i++){const r=await fetch(url,opts);if(r.status===429||r.status>=500){await sleep(500*(i+1));continue}
+ if(!r.ok){const t=await r.text();throw new Error(r.status===401||r.status===403?'Helius key was rejected. Check Settings.':'Request failed ('+r.status+'): '+t.slice(0,120))}return r.json()}throw new Error('Too many requests. Try again in a minute.')}
+const rpc=(method,params)=>limit(async()=>{const j=await call('https://mainnet.helius-rpc.com/?api-key='+encodeURIComponent(keys.helius),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params})});if(j.error)throw new Error(j.error.message||'RPC error');return j.result});
 const enhanced=(addr,n=100)=>limit(()=>call(`https://api.helius.xyz/v0/addresses/${addr}/transactions?api-key=${encodeURIComponent(keys.helius)}&limit=${n}`));
+const parseTx=sigs=>limit(()=>call(`https://api.helius.xyz/v0/transactions?api-key=${encodeURIComponent(keys.helius)}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({transactions:sigs})}));
+const cache=new Map();const memo=(k,f)=>{if(!cache.has(k))cache.set(k,f().catch(e=>{cache.delete(k);throw e}));return cache.get(k)};
 
-/* ---------- on-chain helpers ---------- */
-async function findFunder(addr){
+async function findFunder(addr){return memo('f:'+addr,async()=>{
   let before=null,oldest=null,done=false;
-  for(let p=0;p<3;p++){
-    const sigs=await rpc('getSignaturesForAddress',[addr,before?{limit:1000,before}:{limit:1000}]);
-    if(!sigs.length){done=true;break}
-    oldest=sigs[sigs.length-1];before=oldest.signature;
-    if(sigs.length<1000){done=true;break}
-  }
-  if(!oldest)return {funder:null};
-  if(!done)return {funder:null,busy:true};
-  const tx=await rpc('getTransaction',[oldest.signature,{encoding:'jsonParsed',maxSupportedTransactionVersion:0}]);
-  if(!tx)return {funder:null};
-  const msg=tx.transaction.message;
-  const ins=[...msg.instructions,...(tx.meta?.innerInstructions||[]).flatMap(x=>x.instructions)];
-  for(const i of ins){
-    const p=i.parsed;
-    if(i.program==='system'&&p&&/^(transfer|transferWithSeed|createAccount)$/.test(p.type)&&(p.info.destination===addr||p.info.newAccount===addr))
-      return {funder:p.info.source,sol:(p.info.lamports||0)/1e9,time:tx.blockTime,sig:oldest.signature};
-  }
-  const payer=msg.accountKeys[0]?.pubkey||msg.accountKeys[0];
-  return {funder:payer!==addr?payer:null,sol:0,time:tx.blockTime,sig:oldest.signature};
-}
-async function isBusy(addr){const s=await rpc('getSignaturesForAddress',[addr,{limit:1000}]);return s.length>=1000}
+  for(let p=0;p<3;p++){const sigs=await rpc('getSignaturesForAddress',[addr,before?{limit:1000,before}:{limit:1000}]);if(!sigs.length){done=true;break}oldest=sigs[sigs.length-1];before=oldest.signature;if(sigs.length<1000){done=true;break}}
+  if(!oldest)return {funder:null};if(!done)return {funder:null,busy:true};
+  const tx=await rpc('getTransaction',[oldest.signature,{encoding:'jsonParsed',maxSupportedTransactionVersion:0}]);if(!tx)return {funder:null};
+  const msg=tx.transaction.message;const ins=[...msg.instructions,...(tx.meta?.innerInstructions||[]).flatMap(x=>x.instructions)];
+  for(const i of ins){const p=i.parsed;if(i.program==='system'&&p&&/^(transfer|transferWithSeed|createAccount)$/.test(p.type)&&(p.info.destination===addr||p.info.newAccount===addr))return {funder:p.info.source,sol:(p.info.lamports||0)/1e9,time:tx.blockTime,sig:oldest.signature}}
+  const payer=msg.accountKeys[0]?.pubkey||msg.accountKeys[0];return {funder:payer!==addr?payer:null,sol:0,time:tx.blockTime,sig:oldest.signature};
+})}
+const isBusy=addr=>memo('b:'+addr,async()=>(await rpc('getSignaturesForAddress',[addr,{limit:1000}])).length>=1000);
 
-/* ---------- graph drawing ---------- */
+/* ============ case data ============ */
+const CASE={
+ wallets:[
+  ['FPEkVWcwV6rq537tDEf1KtyTxgDJzJwqtVrxNSW6p8Hu','Furthest funder found'],
+  ['E4DJGpX73euqt5CFTEeXNxHxJ9WYNNyJxzAUX6sJf3sF','Collector, paid bots'],
+  ['JwZJJGDtPvayWdnZnbuHhHBoPB2HwD9DkABMtP2bb4v','Distributor, 8 dev chains'],
+  ['CssHMt6yuCJts4p75qAAiULxaM7dXY8tSNYYnnNmSbnA','Dev, Claude #1'],
+  ['3dBaSpzXvkP4vK4sNzd2cV2YR9eEK6m7Y3ztKgq1UF2d','Funded the dev'],
+  ['EFuPr1vjpCYhq35hZRm92j922os2V8XTFhsRpcftQFk6','Dev, Claude #2'],
+  ['4W9PgqTXeU9MHdeSiwCnFwB1CtYdG7XY2dE3faKLxvPA','Dev side wallet'],
+  ['Gr25aikAh8nUtKhXofwzYLQfyiGSwQMJ9H9x5nfHRCaY','Cash-out pool 2,589 SOL'],
+  ['5JuwoQxjzU1ZKsHwgXedQsD2eMpsCq1SEAH6kiWCkK4e','Split point'],
+  ['12eEbENqUPRb2QakZ2mUyVfCpoGznfnbVotRHjSCPZVV','Main 2,345 SOL'],
+  ['6zGbLLt4bWFGLa34aV5AshqGmJVCg9hgPMaWPnDCt7WW','New wallet 1.52 SOL'],
+  ['CVhJtDqbAyGLRo6iQk3qkSbHje92zPQyzpvX5YzSY1Xz','New wallet 1.60 SOL'],
+  ['8ajs2fiE8aEqJDjiBGRYKULYfbXHHMdF8EzmBYPp1Com','New wallet 1.14 SOL'],
+  ['AjrGNHzA9aSKMLsY42h29UdCCMte3nViyAzjS2nq6eM9','New wallet 0.30 SOL'],
+  ['26AmiwDSWNWvPQxinSwXD3SiQoAUC2h4DU4CkSGm5Agy','New wallet 0.21 SOL']],
+ steps:[
+  ['Money source','<span data-a="FPEkVWcwV6rq537tDEf1KtyTxgDJzJwqtVrxNSW6p8Hu"></span> funded the collector <span data-a="E4DJGpX73euqt5CFTEeXNxHxJ9WYNNyJxzAUX6sJf3sF"></span>, which paid ~0.3 SOL to 6 bot wallets and sent 259 SOL + USDC on.'],
+  ['9 throwaway wallets','6qTs2V → EKAPrj → FKYYAq → Epb3x6 → FLVbV5 → 5NGwuX → G3KnNF → 6A7nPD → 5tjsnF. Each one passed the full amount and closed.'],
+  ['Distributor','<span data-a="JwZJJGDtPvayWdnZnbuHhHBoPB2HwD9DkABMtP2bb4v"></span> split it into ~25 SOL for each of about 8 dev chains.'],
+  ['Claude coin #1','Dev <span data-a="CssHMt6yuCJts4p75qAAiULxaM7dXY8tSNYYnnNmSbnA"></span> created it, then passed 26 SOL down the chain.'],
+  ['Claude coin #2','Dev <span data-a="EFuPr1vjpCYhq35hZRm92j922os2V8XTFhsRpcftQFk6"></span> created <span data-a="3fgkgqHanXxAZeU4VrCQxqahJ6iXBdY5zhtwYoibpump"></span>, bought 48% for 24.3 SOL and sold it within 2 minutes. Sent 10.8 SOL to <span data-a="4W9PgqTXeU9MHdeSiwCnFwB1CtYdG7XY2dE3faKLxvPA"></span>, which bought 5.4%.'],
+  ['Cash-out · 22:12 UTC Dec 17','The side wallet sold everything and sent 99 SOL back. The dev sent 339 SOL to <span data-a="Gr25aikAh8nUtKhXofwzYLQfyiGSwQMJ9H9x5nfHRCaY"></span>, which pooled 2,589 SOL + USDC (~$143K) from several chains.'],
+  ['Throwaway chain','Gr25ai → 5ei5kt → 4eWMbv → GqHoiy → 63ZfYg → 5JuwoQ, all in seconds.'],
+  ['Split · 22:16 UTC','<span data-a="5JuwoQxjzU1ZKsHwgXedQsD2eMpsCq1SEAH6kiWCkK4e"></span> sent 2,345 SOL to <span data-a="12eEbENqUPRb2QakZ2mUyVfCpoGznfnbVotRHjSCPZVV"></span> and funded 5 new wallets (1.52, 1.60, 1.14, 0.30, 0.21 SOL). Likely setup for the next launch.']],
+ links:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[5,7],[6,5],[7,8],[8,9],[8,10],[8,11],[8,12],[8,13],[8,14]]
+};
+
+/* ============ WATCH ============ */
+const Watch={
+ list:store.get('watch',null),alerts:store.get('alerts',[]),ws:null,subs:new Map(),reqs:new Map(),seen:new Set(),bal:{},
+ init(){if(!this.list){this.list=CASE.wallets.map(([a,l])=>({a,l,t:Date.now()}));this.save()}this.render();this.renderAlerts();this.connect();setInterval(()=>this.poll(),45000)},
+ save(){store.set('watch',this.list);$('wCount').textContent='('+this.list.length+')';Feed.refreshFlags()},
+ has(a){return this.list.some(w=>w.a===a)},label(a){return this.list.find(w=>w.a===a)?.l||''},
+ add(a,l,silent){a=a.trim();if(!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(a)){toast('That is not a valid address');return}if(this.has(a)){if(!silent)toast('Already watching');return}
+  this.list.unshift({a,l:l||'',t:Date.now()});this.save();this.render();this.sub(a);if(!silent)toast('Watching '+short(a))},
+ remove(a){this.list=this.list.filter(w=>w.a!==a);this.save();this.render();const id=[...this.subs].find(([,v])=>v===a)?.[0];if(id&&this.ws?.readyState===1)this.ws.send(JSON.stringify({jsonrpc:'2.0',id:Date.now(),method:'logsUnsubscribe',params:[+id]}))},
+ render(){$('wl').innerHTML=this.list.map(w=>`<div class="wi"><span class="dot ${[...this.subs.values()].includes(w.a)?'on':''}"></span><div><div class="lb">${esc(w.l||'Wallet')}</div>${addrTag(w.a)} <span class="muted" style="font-size:12px">${this.bal[w.a]!=null?sol(this.bal[w.a])+' SOL':''}</span></div><div class="btns" style="margin:0"><button class="ghost sm" data-tr="${esc(w.a)}">Trace</button><a class="ghost sm" style="text-decoration:none;border:1px solid var(--line);border-radius:9px;padding:6px 10px;font-size:12px" target="_blank" rel="noopener" href="https://solscan.io/account/${esc(w.a)}">Solscan</a><button class="ghost sm" data-rm="${esc(w.a)}">✕</button></div></div>`).join('')||'<p class="muted">Nothing yet.</p>';
+  $('wl').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>this.remove(b.dataset.rm));
+  $('wl').querySelectorAll('[data-tr]').forEach(b=>b.onclick=()=>openTrace(b.dataset.tr));$('wCount').textContent='('+this.list.length+')'},
+ connect(){
+  if(!keys.helius){$('dHel').className=$('dHel2').className='dot';return}
+  try{this.ws?.close()}catch{}this.subs.clear();this.reqs.clear();
+  const ws=this.ws=new WebSocket('wss://mainnet.helius-rpc.com/?api-key='+encodeURIComponent(keys.helius));
+  ws.onopen=()=>{$('dHel').className=$('dHel2').className='dot on';this.list.forEach(w=>this.sub(w.a));this.ping=setInterval(()=>{try{ws.send(JSON.stringify({jsonrpc:'2.0',id:0,method:'getHealth'}))}catch{}},30000)};
+  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}
+   if(m.id&&this.reqs.has(m.id)&&m.result!=null){this.subs.set(String(m.result),this.reqs.get(m.id));this.reqs.delete(m.id);this.render();return}
+   if(m.method==='logsNotification'){const a=this.subs.get(String(m.params.subscription));const v=m.params.result.value;if(a&&!v.err)this.handle(a,v.signature,v.logs||[])}};
+  ws.onclose=()=>{$('dHel').className=$('dHel2').className='dot';clearInterval(this.ping);this.subs.clear();this.render();setTimeout(()=>this.connect(),4000)};
+  ws.onerror=()=>{};
+  this.poll()},
+ sub(a){if(this.ws?.readyState!==1)return;const id=Math.floor(Math.random()*1e9)+1;this.reqs.set(id,a);this.ws.send(JSON.stringify({jsonrpc:'2.0',id,method:'logsSubscribe',params:[{mentions:[a]},{commitment:'confirmed'}]}))},
+ async poll(){if(!keys.helius)return;for(let i=0;i<this.list.length;i+=100){const ch=this.list.slice(i,i+100).map(w=>w.a);try{const r=await rpc('getMultipleAccounts',[ch,{encoding:'base64',dataSlice:{offset:0,length:0}}]);r.value.forEach((v,j)=>this.bal[ch[j]]=v?v.lamports/1e9:0)}catch{}}this.render()},
+ async handle(a,sig,logs){
+  if(this.seen.has(a+sig))return;this.seen.add(a+sig);
+  const isCreate=logs.some(l=>/Instruction: Create\b/.test(l))&&logs.some(l=>l.includes('6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P'));
+  let t=null;try{t=(await parseTx([sig]))[0]}catch{}
+  const L=this.label(a)||short(a);let kind='activity',big=false,txt=`${L} made a transaction`,extra='';
+  if(isCreate||t?.type==='CREATE'){const mint=(t?.tokenTransfers||[]).map(x=>x.mint).find(m=>m)||'';kind='create';big=true;txt=`🚨 ${L} CREATED A NEW COIN`;extra=mint?`Coin: ${addrTag(mint,true)} <a href="https://pump.fun/coin/${esc(mint)}" target="_blank" rel="noopener">pump.fun</a>`:'';
+   if(mint)Feed.flagMint(mint,a)}
+  else if(t){
+   const out=(t.nativeTransfers||[]).filter(n=>n.fromUserAccount===a&&n.toUserAccount!==a&&n.amount>=0.1e9);
+   const inn=(t.nativeTransfers||[]).filter(n=>n.toUserAccount===a&&n.amount>=0.1e9);
+   if(t.type==='SWAP'||/BUY|SELL/.test(t.type||'')){kind='trade';txt=`${L} traded: ${t.description||t.type}`}
+   else if(out.length){const tot=out.reduce((s,n)=>s+n.amount,0)/1e9;kind='send';big=tot>=cfg.afMin;txt=`${L} sent ${sol(tot)} SOL`;
+     extra=out.map(n=>`→ ${addrTag(n.toUserAccount,true)} ${sol(n.amount/1e9)} SOL`).join('<br>');
+     if(cfg.autoFollow)out.filter(n=>n.amount/1e9>=cfg.afMin).forEach(n=>{if(!this.has(n.toUserAccount)){this.add(n.toUserAccount,'Got '+sol(n.amount/1e9)+' SOL from '+L,true);extra+=`<br><b>Now watching ${short(n.toUserAccount)}</b>`}})}
+   else if(inn.length){const tot=inn.reduce((s,n)=>s+n.amount,0)/1e9;kind='recv';txt=`${L} received ${sol(tot)} SOL`;extra=inn.map(n=>`← ${addrTag(n.fromUserAccount,true)}`).join('<br>')}
+   else if(t.description)txt=`${L}: ${t.description}`}
+  this.push({a,sig,kind,big,txt,extra,ts:Date.now()});
+  if(kind!=='activity'||big){beep(big);if(big){banner(txt.replace(/<[^>]+>/g,''),'watch');notify('Watchtower',txt)}}
+  this.bal[a]=undefined;this.poll()},
+ push(al){this.alerts.unshift(al);this.alerts=this.alerts.slice(0,300);store.set('alerts',this.alerts);this.renderAlerts();if(!$('v-watch').classList.contains('on'))$('bWatch').textContent=(+$('bWatch').textContent||0)+1},
+ renderAlerts(){$('alerts').innerHTML=this.alerts.length?this.alerts.map(x=>`<div class="al ${x.big?'big':''}"><div class="t">${x.txt}</div>${x.extra?`<div style="margin-top:6px;line-height:1.7">${x.extra}</div>`:''}<div class="w">${new Date(x.ts).toLocaleTimeString()} · ${addrTag(x.a)} · <a href="https://solscan.io/tx/${esc(x.sig)}" target="_blank" rel="noopener">view tx</a></div></div>`).join(''):'<p class="muted">No alerts yet. Everything a watched wallet does shows up here instantly.</p>'}
+};
+$('addForm').onsubmit=e=>{e.preventDefault();Watch.add($('addAddr').value,$('addLbl').value);$('addAddr').value=$('addLbl').value=''};
+$('clrAl').onclick=()=>{Watch.alerts=[];store.set('alerts',[]);Watch.renderAlerts()};
+$('watchCase').onclick=()=>{let n=0;CASE.wallets.forEach(([a,l])=>{if(!Watch.has(a)){Watch.add(a,l,true);n++}});toast(n?`Added ${n} wallets to Watch`:'All already watched')};
+
+/* ============ LIVE (pump.fun) ============ */
+const Feed={
+ items:[],mints:new Map(),ws:null,paused:false,count:0,mig:0,flags:0,times:[],
+ connect(){
+  const ws=this.ws=new WebSocket('wss://pumpportal.fun/api/data');
+  ws.onopen=()=>{$('dPump').className=$('dPump2').className='dot on';ws.send(JSON.stringify({method:'subscribeNewToken'}));ws.send(JSON.stringify({method:'subscribeMigration'}));$('feedEmpty')&&($('feedEmpty').textContent='Live. Waiting for the next launch…')};
+  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}if(!m.mint)return;if(m.txType==='create')this.onCreate(m);else if(m.txType==='migrate'||m.pool==='pump-amm'&&!m.txType)this.onMig(m)};
+  ws.onclose=()=>{$('dPump').className=$('dPump2').className='dot';$('feedEmpty')&&($('feedEmpty').textContent='Reconnecting to pump.fun…');setTimeout(()=>this.connect(),3000)};
+  ws.onerror=()=>{}},
+ onCreate(m){
+  const it={mint:m.mint,name:m.name||'Unnamed',symbol:m.symbol||'',dev:m.traderPublicKey,buySol:m.solAmount||0,buyTok:m.initialBuy||0,mc:m.marketCapSol,uri:m.uri,ts:Date.now(),sig:m.signature};
+  it.pct=it.buyTok/1e9*100;this.count++;this.times.push(it.ts);
+  if(Watch.has(it.dev)){it.flag='Watched dev: '+(Watch.label(it.dev)||short(it.dev));this.alertLaunch(it)}
+  this.items.unshift(it);this.mints.set(it.mint,it);if(this.items.length>300){const x=this.items.pop();this.mints.delete(x.mint)}
+  if(cfg.deep&&keys.helius&&queue.length<40)this.deep(it);
+  if(!this.paused)this.render();this.stats();if(!$('v-live').classList.contains('on'))$('bLive').textContent=Math.min(99,(+$('bLive').textContent||0)+1)},
+ onMig(m){const it=this.mints.get(m.mint);this.mig++;if(it){it.mig=true;if(!this.paused)this.render()}this.stats()},
+ async deep(it){try{const f=await findFunder(it.dev);it.funder=f.funder;it.fundSol=f.sol;if(f.funder&&Watch.has(f.funder)){it.flag='Dev funded by watched wallet '+(Watch.label(f.funder)||short(f.funder));this.alertLaunch(it)}if(!this.paused)this.render()}catch{}},
+ alertLaunch(it){this.flags++;const txt=`🚨 ${it.flag} launched ${it.name} ($${it.symbol})`;beep(true);banner(txt,'live');notify('Watchtower',txt);Watch.push({a:it.dev,sig:it.sig,kind:'create',big:true,txt,extra:`Coin: ${addrTag(it.mint,true)} <a href="https://pump.fun/coin/${esc(it.mint)}" target="_blank" rel="noopener">pump.fun</a>`,ts:Date.now()});this.stats()},
+ flagMint(mint,dev){const it=this.mints.get(mint);if(it&&!it.flag){it.flag='Watched dev';this.render()}},
+ refreshFlags(){let ch=false;this.items.forEach(it=>{if(!it.flag&&Watch.has(it.dev)){it.flag='Watched dev';ch=true}});if(ch)this.render()},
+ stats(){const now=Date.now();this.times=this.times.filter(t=>now-t<60000);$('sNew').textContent=this.count;$('sRate').textContent=this.times.length;$('sFlag').textContent=this.flags;$('sMig').textContent=this.mig},
+ render(){
+  const q=$('fQ').value.trim().toLowerCase(),min=+$('fMin').value,only=$('fOnly').value;
+  const list=this.items.filter(it=>(!q||(it.name+' '+it.symbol+' '+it.dev+' '+it.mint).toLowerCase().includes(q))&&it.buySol>=min&&(only==='all'||(only==='flag'&&it.flag)||(only==='mig'&&it.mig))).slice(0,80);
+  if(!list.length){$('feed').innerHTML=`<div class="card muted" id="feedEmpty">${this.items.length?'No coins match your filter.':(this.ws?.readyState===1?'Live. Waiting for the next launch…':'Connecting to pump.fun…')}</div>`;return}
+  $('feed').innerHTML=list.map(it=>`<div class="tok ${it.flag?'flag':''}" data-m="${esc(it.mint)}">
+   <div class="ph" data-img="${esc(it.uri||'')}">${esc((it.symbol||'?').slice(0,3))}</div>
+   <div style="min-width:0"><div class="nm">${esc(it.name)} <span class="muted">$${esc(it.symbol)}</span></div>
+    <div class="meta">${it.flag?`<span class="pill hot">${esc(it.flag)}</span>`:''}${it.mig?'<span class="pill hot">Graduated</span>':''}
+     <span class="pill">Dev buy ${sol(it.buySol)} SOL${it.pct?` · ${it.pct.toFixed(1)}%`:''}</span>${it.pct>=20?'<span class="pill warn">Dev holds a lot</span>':''}
+     ${it.mc?`<span class="pill">MC ${sol(it.mc)} SOL</span>`:''}<span class="pill">${ago(it.ts)} ago</span></div>
+    <div class="muted" style="margin-top:5px;font-size:12px">Coin ${addrTag(it.mint)} · Dev ${addrTag(it.dev)}${it.funder?` · Funded by ${addrTag(it.funder)} (${sol(it.fundSol)} SOL)`:''}</div></div>
+   <div class="acts"><button class="sm" data-scan="${esc(it.mint)}">Scan</button><button class="ghost sm" data-tr="${esc(it.dev)}">Trace dev</button><button class="ghost sm" data-w="${esc(it.dev)}">${Watch.has(it.dev)?'Watching':'Watch dev'}</button><button class="ghost sm" data-ai="${esc(it.mint)}">AI check</button><a class="ghost sm" style="text-decoration:none;border:1px solid var(--line);border-radius:9px;padding:6px 10px;font-size:12px;text-align:center" target="_blank" rel="noopener" href="https://pump.fun/coin/${esc(it.mint)}">pump.fun</a></div></div>`).join('');
+  $('feed').querySelectorAll('[data-scan]').forEach(b=>b.onclick=()=>openScan(b.dataset.scan));
+  $('feed').querySelectorAll('[data-tr]').forEach(b=>b.onclick=()=>openTrace(b.dataset.tr));
+  $('feed').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const it=this.items.find(x=>x.dev===b.dataset.w);Watch.add(b.dataset.w,'Dev of '+(it?.name||'coin'));this.render()});
+  $('feed').querySelectorAll('[data-ai]').forEach(b=>b.onclick=()=>aiLaunch(b.dataset.ai));
+  this.loadImgs()},
+ imgs:new Map(),
+ loadImgs(){document.querySelectorAll('#feed [data-img]').forEach(async el=>{const u=el.dataset.img;if(!u)return;
+  if(this.imgs.has(u)){const s=this.imgs.get(u);if(s)el.outerHTML=`<img src="${esc(s)}" alt="" loading="lazy">`;return}
+  this.imgs.set(u,null);try{const r=await fetch(u.replace('https://ipfs.io/ipfs/','https://cf-ipfs.com/ipfs/'));const j=await r.json();if(j.image){this.imgs.set(u,j.image);document.querySelectorAll(`#feed [data-img="${CSS.escape(u)}"]`).forEach(e=>e.outerHTML=`<img src="${esc(j.image)}" alt="" loading="lazy">`)}}catch{}})}
+};
+['fQ','fMin','fOnly'].forEach(id=>$(id).oninput=()=>Feed.render());
+$('pauseFeed').onclick=()=>{Feed.paused=!Feed.paused;$('pauseFeed').textContent=Feed.paused?'Resume':'Pause';if(!Feed.paused)Feed.render()};
+setInterval(()=>{Feed.stats();if(!Feed.paused&&$('v-live').classList.contains('on'))document.querySelectorAll('#feed .tok').forEach(el=>{const it=Feed.mints.get(el.dataset.m);const p=[...el.querySelectorAll('.pill')].find(x=>/ ago$/.test(x.textContent));if(it&&p)p.textContent=ago(it.ts)+' ago'})},5000);
+
+/* ============ graph engine ============ */
 function makeGraph(svgEl,tipEl,onPick){
-  const svg=d3.select(svgEl);svg.selectAll('*').remove();
-  const g=svg.append('g');
-  svg.call(d3.zoom().scaleExtent([.2,6]).on('zoom',e=>g.attr('transform',e.transform)));
-  let sim,nodeSel,linkSel,labelSel;
-  function draw(nodes,links){
-    const w=svgEl.clientWidth,h=svgEl.clientHeight;
-    g.selectAll('*').remove();
-    linkSel=g.append('g').selectAll('line').data(links).join('line')
-      .attr('stroke',d=>d.kind==='funded'?'#BC9459':'#fff').attr('stroke-opacity',d=>d.kind==='funded'?.55:.8)
-      .attr('stroke-width',d=>d.kind==='funded'?1.4:2).attr('stroke-dasharray',d=>d.kind==='funded'?null:'4 3');
-    nodeSel=g.append('g').selectAll('circle').data(nodes).join('circle')
-      .attr('r',d=>d.r).attr('fill',d=>d.fill).attr('stroke',d=>d.stroke||'none').attr('stroke-width',d=>d.sw||0)
-      .attr('stroke-dasharray',d=>d.dash||null).style('cursor','pointer')
-      .on('mousemove',(e,d)=>{tipEl.style.display='block';const b=svgEl.getBoundingClientRect();tipEl.style.left=Math.min(e.clientX-b.left+14,b.width-290)+'px';tipEl.style.top=(e.clientY-b.top+14)+'px';tipEl.innerHTML=d.tip})
-      .on('mouseleave',()=>tipEl.style.display='none')
-      .on('click',(e,d)=>{e.stopPropagation();onPick(d)})
-      .call(d3.drag().on('start',(e,d)=>{if(!e.active)sim.alphaTarget(.2).restart();d.fx=d.x;d.fy=d.y}).on('drag',(e,d)=>{d.fx=e.x;d.fy=e.y}).on('end',(e,d)=>{if(!e.active)sim.alphaTarget(0);d.fx=null;d.fy=null}));
-    labelSel=g.append('g').selectAll('text').data(nodes.filter(n=>n.label&&n.r>13)).join('text')
-      .text(d=>d.label).attr('text-anchor','middle').attr('dy','.35em').attr('fill',d=>d.labelInk||'#4D2B17')
-      .style('font-size',d=>Math.max(10,Math.min(15,d.r/2.6))+'px').style('font-weight',700).style('pointer-events','none');
-    sim=d3.forceSimulation(nodes)
-      .force('link',d3.forceLink(links).id(d=>d.id).distance(l=>l.kind==='funded'?40+(l.target.r||5):60).strength(.6))
-      .force('charge',d3.forceManyBody().strength(d=>-40-d.r*4))
-      .force('collide',d3.forceCollide(d=>d.r+2))
-      .force('x',d3.forceX(w/2).strength(.05)).force('y',d3.forceY(h/2).strength(.06))
-      .on('tick',()=>{
-        linkSel.attr('x1',d=>d.source.x).attr('y1',d=>d.source.y).attr('x2',d=>d.target.x).attr('y2',d=>d.target.y);
-        nodeSel.attr('cx',d=>d.x).attr('cy',d=>d.y);labelSel.attr('x',d=>d.x).attr('y',d=>d.y);
-      });
-  }
-  function focus(set){
-    const on=n=>!set||set.has(n.id);
-    nodeSel?.attr('opacity',d=>on(d)&&!d.hidden?1:.15).attr('stroke',d=>set&&set.has(d.id)?'#fff':(d.stroke||'none')).attr('stroke-width',d=>set&&set.has(d.id)?3:(d.sw||0));
-    linkSel?.attr('opacity',d=>(!set||(set.has(d.source.id)&&set.has(d.target.id)))&&!d.source.hidden&&!d.target.hidden?1:.08);
-    labelSel?.attr('opacity',d=>on(d)&&!d.hidden?1:.15);
-  }
-  return {draw,focus};
-}
-
-/* ================= BUBBLE MAP ================= */
-let B=null,focusSet=null;
-const graphB=makeGraph($('svg'),$('tip'),pickB);
-$('gw').onclick=()=>{focusSet=null;graphB.focus(null);document.querySelectorAll('.cl').forEach(x=>x.classList.remove('sel'))};
+ const svg=d3.select(svgEl);svg.selectAll('*').remove();const g=svg.append('g');
+ svg.call(d3.zoom().scaleExtent([.2,6]).on('zoom',e=>g.attr('transform',e.transform)));
+ let sim,nodeSel,linkSel,labelSel;
+ function draw(nodes,links){const w=svgEl.clientWidth||600,h=svgEl.clientHeight||400;g.selectAll('*').remove();
+  linkSel=g.append('g').selectAll('line').data(links).join('line').attr('stroke',d=>d.kind==='funded'?'#BC9459':'#fff').attr('stroke-opacity',d=>d.kind==='funded'?.55:.8).attr('stroke-width',d=>d.kind==='funded'?1.4:2).attr('stroke-dasharray',d=>d.kind==='funded'?null:'4 3');
+  nodeSel=g.append('g').selectAll('circle').data(nodes).join('circle').attr('r',d=>d.r).attr('fill',d=>d.fill).attr('stroke',d=>d.stroke||'none').attr('stroke-width',d=>d.sw||0).attr('stroke-dasharray',d=>d.dash||null).style('cursor','pointer')
+   .on('mousemove',(e,d)=>{tipEl.style.display='block';const b=svgEl.getBoundingClientRect();tipEl.style.left=Math.min(e.clientX-b.left+14,b.width-290)+'px';tipEl.style.top=(e.clientY-b.top+14)+'px';tipEl.innerHTML=d.tip})
+   .on('mouseleave',()=>tipEl.style.display='none').on('click',(e,d)=>{e.stopPropagation();onPick&&onPick(d)})
+   .call(d3.drag().on('start',(e,d)=>{if(!e.active)sim.alphaTarget(.2).restart();d.fx=d.x;d.fy=d.y}).on('drag',(e,d)=>{d.fx=e.x;d.fy=e.y}).on('end',(e,d)=>{if(!e.active)sim.alphaTarget(0);d.fx=null;d.fy=null}));
+  labelSel=g.append('g').selectAll('text').data(nodes.filter(n=>n.label&&n.r>11)).join('text').text(d=>d.label).attr('text-anchor','middle').attr('dy','.35em').attr('fill',d=>d.labelInk||'#4D2B17').style('font-size',d=>Math.max(9,Math.min(14,d.r/2.4))+'px').style('font-weight',800).style('pointer-events','none');
+  sim=d3.forceSimulation(nodes).force('link',d3.forceLink(links).id(d=>d.id).distance(l=>l.kind==='funded'?40+(l.target.r||5):60).strength(.6)).force('charge',d3.forceManyBody().strength(d=>-40-d.r*4)).force('collide',d3.forceCollide(d=>d.r+2)).force('x',d3.forceX(w/2).strength(.05)).force('y',d3.forceY(h/2).strength(.06))
+   .on('tick',()=>{linkSel.attr('x1',d=>d.source.x).attr('y1',d=>d.source.y).attr('x2',d=>d.target.x).attr('y2',d=>d.target.y);nodeSel.attr('cx',d=>d.x).attr('cy',d=>d.y);labelSel.attr('x',d=>d.x).attr('y',d=>d.y)})}
+ function focus(set){const on=n=>!set||set.has(n.id);nodeSel?.attr('opacity',d=>on(d)&&!d.hidden?1:.15).attr('stroke',d=>set&&set.has(d.id)?'#fff':(d.stroke||'none')).attr('stroke-width',d=>set&&set.has(d.id)?3:(d.sw||0));linkSel?.attr('opacity',d=>(!set||(set.has(d.source.id)&&set.has(d.target.id)))&&!d.source.hidden&&!d.target.hidden?1:.08);labelSel?.attr('opacity',d=>on(d)&&!d.hidden?1:.15)}
+ return {draw,focus}}
 function prog(on,txt,pct,n=''){$('prog'+n).classList.toggle('on',on);if(txt)$('progTxt'+n).textContent=txt;if(pct!=null)$('progBar'+n).style.width=pct+'%'}
-
-$('scanForm').onsubmit=async e=>{
-  e.preventDefault();
-  const mint=$('mint').value.trim();
-  if(!mint)return;
-  if(!keys.helius){$('openSettings').click();return}
-  $('scanBtn').disabled=true;
-  try{B=await scan(mint,+$('topN').value);render()}
-  catch(err){prog(true,'Error: '+err.message,0)}
-  finally{$('scanBtn').disabled=false}
-};
-$('demoBtn').onclick=()=>{B=demoData();render()};
-
-async function scan(mint,topN){
-  prog(true,'Reading token…',3);
-  const sup=await rpc('getTokenSupply',[mint]);
-  const supply=sup.value.uiAmount,dec=sup.value.decimals;
-  let name='',symbol='';
-  try{const a=await rpc('getAsset',{id:mint});name=a.content?.metadata?.name||'';symbol=a.content?.metadata?.symbol||''}catch{}
-  const byOwner=new Map();let page=1,complete=false,scanned=0;
-  while(page<=10){
-    prog(true,`Loading holders… ${scanned.toLocaleString()} accounts`,5+page*2);
-    const r=await rpc('getTokenAccounts',{mint,page,limit:1000});
-    const arr=r.token_accounts||[];scanned+=arr.length;
-    for(const a of arr)byOwner.set(a.owner,(byOwner.get(a.owner)||0)+Number(a.amount));
-    if(arr.length<1000){complete=true;break}page++;
-  }
-  let holders=[...byOwner].map(([addr,raw])=>({addr,amount:raw/10**dec})).filter(h=>h.amount>0).sort((a,b)=>b.amount-a.amount).slice(0,topN);
-  holders.forEach((h,i)=>{h.rank=i+1;h.pct=h.amount/supply*100});
-  prog(true,'Checking for pools and programs…',28);
-  for(let i=0;i<holders.length;i+=100){
-    const chunk=holders.slice(i,i+100);
-    const r=await rpc('getMultipleAccounts',[chunk.map(h=>h.addr),{encoding:'base64',dataSlice:{offset:0,length:0}}]);
-    r.value.forEach((v,j)=>{if(v&&v.owner!==SYS)chunk[j].program=true});
-  }
-  const set=new Set(holders.map(h=>h.addr));
-  const wallets=holders.filter(h=>!h.program);
-  let done=0;const step=()=>{done++;prog(true,`Tracing funding and transfers… ${done}/${wallets.length*2}`,30+60*done/(wallets.length*2))};
-  const links=[];
-  await Promise.all(wallets.map(async h=>{
-    try{const f=await findFunder(h.addr);Object.assign(h,{funder:f.funder,fundSol:f.sol,fundTime:f.time,busy:f.busy})}catch{}
-    step();
-    try{
-      const txs=await enhanced(h.addr,100);
-      for(const t of txs||[]){
-        for(const x of [...(t.nativeTransfers||[]).map(n=>({...n,k:'sol'})),...(t.tokenTransfers||[]).map(n=>({...n,k:'token'}))]){
-          const o=x.fromUserAccount===h.addr?x.toUserAccount:x.toUserAccount===h.addr?x.fromUserAccount:null;
-          if(o&&o!==h.addr&&set.has(o))links.push({a:h.addr,b:o,kind:x.k});
-        }
-      }
-    }catch{}
-    step();
-  }));
-  // funders that pay many wallets may be exchanges
-  const fc={};wallets.forEach(h=>{if(h.funder)fc[h.funder]=(fc[h.funder]||0)+1});
-  const shared=Object.keys(fc).filter(f=>fc[f]>=2);
-  prog(true,'Checking funding wallets…',93);
-  const busy={};
-  await Promise.all(shared.map(async f=>{try{busy[f]=await isBusy(f)}catch{}}));
-  prog(false);
-  return {mint,name,symbol,supply,complete,scanned,holders,links,busy,sample:false};
-}
-
-function analyse(d){
-  const hs=d.holders,byAddr=new Map(hs.map(h=>[h.addr,h]));
-  const parent={};const find=x=>parent[x]===x?x:(parent[x]=find(parent[x]));
-  hs.forEach(h=>parent[h.addr]=h.addr);
-  const join=(a,b)=>{parent[find(a)]=find(b)};
-  const ex=f=>ignored.has(f)||(d.busy[f]&&!ignored.has('keep:'+f));
-  const fundGroups={};
-  hs.forEach(h=>{if(!h.program&&h.funder&&!ex(h.funder))(fundGroups[h.funder]??=[]).push(h.addr)});
-  Object.values(fundGroups).forEach(g=>g.forEach(a=>join(a,g[0])));
-  hs.forEach(h=>{if(!h.program&&h.funder&&byAddr.has(h.funder)&&!byAddr.get(h.funder).program&&!ex(h.funder))join(h.addr,h.funder)});
-  const seen=new Set();const direct=[];
-  d.links.forEach(l=>{const k=[l.a,l.b].sort().join();if(seen.has(k))return;seen.add(k);
-    if(!byAddr.get(l.a).program&&!byAddr.get(l.b).program){join(l.a,l.b);direct.push(l)}});
-  const groups={};hs.forEach(h=>{if(!h.program)(groups[find(h.addr)]??=[]).push(h)});
-  const clusters=Object.values(groups).filter(g=>g.length>1).map(m=>({members:m.sort((a,b)=>b.pct-a.pct),pct:m.reduce((s,h)=>s+h.pct,0)})).sort((a,b)=>b.pct-a.pct);
-  clusters.forEach((c,i)=>{c.id='G'+(i+1);c.members.forEach(h=>h.cluster=c.id);
-    const f={};c.members.forEach(h=>{if(h.funder)f[h.funder]=(f[h.funder]||0)+1});
-    c.funder=Object.entries(f).sort((a,b)=>b[1]-a[1])[0]?.[0];
-    const ts=c.members.map(h=>h.fundTime).filter(Boolean);c.span=ts.length>1?Math.max(...ts)-Math.min(...ts):null});
-  hs.forEach(h=>{if(!clusters.some(c=>c.id===h.cluster))h.cluster=null});
-  const real=hs.filter(h=>!h.program);
-  const top10=real.slice(0,10).reduce((s,h)=>s+h.pct,0);
-  const clustered=clusters.reduce((s,c)=>s+c.pct,0);
-  const fast=clusters.filter(c=>c.span!=null&&c.span<3600).reduce((s,c)=>s+c.pct,0);
-  const risk=Math.max(0,Math.min(100,Math.round(clustered*1.3+top10*.35+fast*.6)));
-  return {clusters,direct,fundGroups,top10,clustered,risk,ex};
-}
-
-function render(){
-  hideReport();
-  const d=B,A=d.A=analyse(d);
-  $('empty').hidden=true;$('legend').hidden=false;
-  const nodes=[],links=[];
-  d.holders.forEach(h=>{
-    const r=Math.min(64,6+Math.sqrt(h.pct)*9);
-    const fill=h.program?'transparent':h.cluster?`color-mix(in srgb,#BC9459 ${100-((+h.cluster.slice(1)-1)%4)*12}%,#fff)`:'color-mix(in srgb,#BC9459 30%,#4D4E56)';
-    nodes.push({id:h.addr,r,fill,h,stroke:h.program?'#fff':null,sw:h.program?1.5:0,dash:h.program?'4 3':null,
-      label:h.cluster||(h.program?'Pool':''),labelInk:h.program?'#fff':'#4D2B17',
-      tip:`<b>#${h.rank} ${addrTag(h.addr)}</b><br>${fmtPct(h.pct)} of supply${h.program?'<br>Pool / program account':''}${h.cluster?'<br>Group '+h.cluster:''}${h.fundTime?'<br>Funded '+esc(fmtTime(h.fundTime)):''}`});
-  });
-  const ids=new Set(nodes.map(n=>n.id));
-  Object.entries(A.fundGroups).forEach(([f,m])=>{
-    if(!ids.has(f)&&m.length>=2){ids.add(f);nodes.push({id:f,r:6,fill:'#4D2B17',stroke:'#BC9459',sw:2,funderNode:true,tip:`<b>Funding wallet ${addrTag(f)}</b><br>Funded ${m.length} holders`})}
-    m.forEach(a=>{if(ids.has(f))links.push({source:a,target:f,kind:'funded'})});
-  });
-  A.direct.forEach(l=>links.push({source:l.a,target:l.b,kind:l.kind}));
-  B.nodes=nodes;
-  graphB.draw(nodes,links);focusSet=null;
-  setupTimeline();
-  side();
-}
-
-function setupTimeline(){
-  const ts=B.holders.map(h=>h.fundTime).filter(Boolean).sort((a,b)=>a-b);
-  $('tl').hidden=ts.length<2;if(ts.length<2)return;
-  const r=$('tlRange');r.value=1000;$('tlTxt').textContent='All time';
-  r.oninput=()=>{
-    const v=+r.value;
-    if(v>=1000){B.nodes.forEach(n=>n.hidden=false);$('tlTxt').textContent='All time'}
-    else{const t=ts[0]+(ts[ts.length-1]-ts[0])*v/1000;$('tlTxt').textContent=fmtTime(t);
-      B.nodes.forEach(n=>n.hidden=!!(n.h&&!n.h.program&&(!n.h.fundTime||n.h.fundTime>t)))}
-    graphB.focus(focusSet);
-  };
-}
-
-function side(){
-  const d=B,A=d.A;
-  const lvl=A.risk<30?'Low':A.risk<60?'Medium':'High';
-  const title=esc(d.name||'Token')+(d.symbol?' <span class="muted">$'+esc(d.symbol)+'</span>':'');
-  $('sideB').innerHTML=`
-  <div class="card">
-    ${d.sample?'<p class="muted" style="margin:0 0 6px">Sample data, not a real token</p>':''}
-    <div class="big">${title}</div>
-    <div class="mono muted">${esc(d.mint)}</div>
-    <div class="row" style="margin-top:8px"><span>Holders shown</span><span>${d.holders.length}</span></div>
-    <div class="row"><span>Top 10 wallets (no pools)</span><span>${fmtPct(A.top10)}</span></div>
-    <div class="row"><span>Held by connected groups</span><span>${fmtPct(A.clustered)}</span></div>
-    ${d.complete?'':`<p class="muted">Large token: scanned the first ${d.scanned.toLocaleString()} accounts.</p>`}
-  </div>
-  <div class="card">
-    <h3>Risk score</h3>
-    <div class="big">${A.risk} <span class="muted" style="font-size:14px">/ 100 · ${lvl}</span></div>
-    <div class="meter"><b style="width:${A.risk}%"></b></div>
-    <p class="muted" style="margin:0">Based on how much supply sits in connected groups and the top 10.</p>
-  </div>
-  <div class="card">
-    <h3>Connected groups (${A.clusters.length})</h3>
-    ${A.clusters.length?A.clusters.map(c=>`<div class="cl" data-c="${c.id}"><div class="dot">${c.id}</div><div>${c.members.length} wallets${c.span!=null&&c.span<3600?' <span class="flag">funded within 1h</span>':''}<div class="muted">${c.funder?'Same funder '+addrTag(c.funder):'Direct transfers'}</div></div><div class="pct">${fmtPct(c.pct)}</div></div>`).join(''):'<p class="muted" style="margin:0">No connected wallets found.</p>'}
-  </div>
-  <div class="card ai" id="aiCard">
-    <h3>AI analyst</h3>
-    <div id="aiReport"><p class="muted">Get a short report on this token, or ask a question below.</p></div>
-    <div class="btns"><button id="aiBtn">Write report</button></div>
-    <div class="chat" id="chat"></div>
-    <form class="ask" id="askForm"><input id="askIn" placeholder="e.g. Who bought early and still holds?" autocomplete="off"><button>Ask</button></form>
-  </div>
-  <div class="card" id="detail" hidden></div>`;
-  document.querySelectorAll('#sideB .cl').forEach(el=>el.onclick=()=>{
-    const c=A.clusters.find(x=>x.id===el.dataset.c);
-    document.querySelectorAll('.cl').forEach(x=>x.classList.toggle('sel',x===el));
-    focusSet=new Set(c.members.map(h=>h.addr));if(c.funder)focusSet.add(c.funder);graphB.focus(focusSet);
-    showCluster(c);
-  });
-  $('aiBtn').onclick=aiReport;
-  $('askForm').onsubmit=e=>{e.preventDefault();aiAsk()};
-}
-
-function walletLinks(a){return `<div class="btns"><button class="ghost" data-copy="${esc(a)}">Copy</button><a class="ghost" style="padding:6px 10px;border:1px solid var(--line);border-radius:8px;text-decoration:none;font-size:13px" href="https://solscan.io/account/${esc(a)}" target="_blank" rel="noopener">Solscan</a><button class="ghost" data-trace="${esc(a)}">Trace wallet</button></div>`}
+function walletLinks(a){return `<div class="btns"><button class="ghost sm" data-copy="${esc(a)}">Copy</button><a class="ghost sm" style="text-decoration:none;border:1px solid var(--line);border-radius:9px;padding:6px 10px;font-size:12px" href="https://solscan.io/account/${esc(a)}" target="_blank" rel="noopener">Solscan</a><button class="ghost sm" data-trace="${esc(a)}">Trace</button><button class="ghost sm" data-watch="${esc(a)}">${Watch.has(a)?'Watching':'Watch'}</button></div>`}
 function bindDetail(el){
-  el.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='Copied'}catch{b.textContent='Copy failed'}});
-  el.querySelectorAll('[data-trace]').forEach(b=>b.onclick=()=>{$('wallet').value=b.dataset.trace;document.querySelector('nav [data-tab=trace]').click();if(!B.sample)$('traceForm').requestSubmit()});
-  el.querySelectorAll('[data-ignore]').forEach(b=>b.onclick=()=>{const f=b.dataset.ignore;
-    if(B.A.ex(f)){ignored.delete(f);ignored.add('keep:'+f)}else{ignored.add(f);ignored.delete('keep:'+f)}
-    store.set('ignored',[...ignored]);render()});
-}
-function showCluster(c){
-  const el=$('detail');el.hidden=false;
-  el.innerHTML=`<h3>Group ${c.id} · ${fmtPct(c.pct)}</h3>
-  ${c.funder?`<p class="muted" style="margin:0 0 6px">Funded by <span class="mono">${addrTag(c.funder)}</span></p><div class="btns"><button class="ghost" data-ignore="${esc(c.funder)}">This is an exchange, ignore it</button></div>`:''}
-  ${c.members.map(h=>`<div class="row"><span class="mono">#${h.rank} ${addrTag(h.addr)}</span><span>${fmtPct(h.pct)}</span></div>`).join('')}`;
-  bindDetail(el);el.scrollIntoView({behavior:'smooth',block:'nearest'});
-}
-function pickB(n){
-  const el=$('detail');if(!el)return;el.hidden=false;
-  if(n.funderNode){
-    const m=B.A.fundGroups[n.id]||[];
-    focusSet=new Set([n.id,...m]);graphB.focus(focusSet);
-    el.innerHTML=`<h3>Funding wallet</h3><div class="mono">${esc(n.id)}</div><p class="muted">Sent the first SOL to ${m.length} holders.${B.busy[n.id]?' Very busy wallet, likely an exchange.':''}</p>${walletLinks(n.id)}<div class="btns"><button class="ghost" data-ignore="${esc(n.id)}">${B.A.ex(n.id)?'Not an exchange, connect them':'This is an exchange, ignore it'}</button></div>`;
-  }else{
-    const h=n.h;
-    const set=new Set([h.addr]);if(h.funder)set.add(h.funder);
-    B.A.direct.forEach(l=>{if(l.a===h.addr)set.add(l.b);if(l.b===h.addr)set.add(l.a)});
-    focusSet=set;graphB.focus(set);
-    el.innerHTML=`<h3>Holder #${h.rank}${h.cluster?' · Group '+h.cluster:''}</h3><div class="mono">${esc(h.addr)}</div>
-    <div class="row" style="margin-top:6px"><span>Share</span><span>${fmtPct(h.pct)}</span></div>
-    <div class="row"><span>Amount</span><span>${h.amount.toLocaleString(undefined,{maximumFractionDigits:0})}</span></div>
-    ${h.program?'<p class="muted">Pool or program account. Not counted in groups.</p>':`
-    <div class="row"><span>Funded by</span><span class="mono">${h.funder?addrTag(h.funder):h.busy?'old wallet':'unknown'}</span></div>
-    <div class="row"><span>First SOL</span><span>${h.fundSol?h.fundSol.toFixed(3)+' SOL':'–'}</span></div>
-    <div class="row"><span>Funded on</span><span>${esc(fmtTime(h.fundTime))}</span></div>`}
-    ${walletLinks(h.addr)}`;
-  }
-  bindDetail(el);el.scrollIntoView({behavior:'smooth',block:'nearest'});
-}
+ el.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>toast(await copyText(b.dataset.copy)?'Address copied':'Copy failed'));
+ el.querySelectorAll('[data-trace]').forEach(b=>b.onclick=()=>openTrace(b.dataset.trace));
+ el.querySelectorAll('[data-watch]').forEach(b=>b.onclick=()=>{Watch.add(b.dataset.watch,'');b.textContent='Watching'});
+ el.querySelectorAll('[data-ignore]').forEach(b=>b.onclick=()=>{const f=b.dataset.ignore;if(B.A.ex(f)){ignored.delete(f);ignored.add('keep:'+f)}else{ignored.add(f);ignored.delete('keep:'+f)}store.set('ignored',[...ignored]);renderB()})}
+function openScan(m){go('scan');$('mint').value=m;$('scanForm').requestSubmit()}
+function openTrace(a){go('trace');$('wallet').value=a;$('traceForm').requestSubmit()}
 
-/* ---------- AI ---------- */
-async function claude(system,user){
-  if(!keys.anthropic)throw new Error('Add your Anthropic key in Settings to use AI.');
-  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':keys.anthropic,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
-    body:JSON.stringify({model:'claude-sonnet-5-5',max_tokens:1200,system,messages:[{role:'user',content:user}]})});
-  const j=await r.json();
-  if(!r.ok)throw new Error(j.error?.message||'AI request failed');
-  return j.content.map(c=>c.text||'').join('');
+/* ============ SCAN ============ */
+let B=null,focusSet=null;const graphB=makeGraph($('svg'),$('tip'),pickB);
+$('gw').onclick=()=>{focusSet=null;graphB.focus(null);document.querySelectorAll('.cl').forEach(x=>x.classList.remove('sel'))};
+$('scanForm').onsubmit=async e=>{e.preventDefault();const mint=$('mint').value.trim();if(!mint||needKey())return;$('scanBtn').disabled=true;try{B=await scan(mint,+$('topN').value);renderB()}catch(err){prog(true,'Error: '+err.message,0)}finally{$('scanBtn').disabled=false}};
+$('demoBtn').onclick=()=>{B=demoData();renderB()};
+async function scan(mint,topN){
+ prog(true,'Reading token…',3);
+ const [sup,asset]=await Promise.all([rpc('getTokenSupply',[mint]),rpc('getAsset',{id:mint}).catch(()=>null)]);
+ const supply=sup.value.uiAmount,dec=sup.value.decimals;const name=asset?.content?.metadata?.name||Feed.mints.get(mint)?.name||'',symbol=asset?.content?.metadata?.symbol||'';
+ const image=asset?.content?.links?.image||'';const auth=asset?.authorities?.[0]?.address||'';
+ const byOwner=new Map();let page=1,complete=false,scanned=0;
+ while(page<=10){prog(true,`Loading holders… ${scanned.toLocaleString()}`,5+page*2);const r=await rpc('getTokenAccounts',{mint,page,limit:1000});const arr=r.token_accounts||[];scanned+=arr.length;for(const a of arr)byOwner.set(a.owner,(byOwner.get(a.owner)||0)+Number(a.amount));if(arr.length<1000){complete=true;break}page++}
+ const holders=[...byOwner].map(([addr,raw])=>({addr,amount:raw/10**dec})).filter(h=>h.amount>0).sort((a,b)=>b.amount-a.amount).slice(0,topN);
+ holders.forEach((h,i)=>{h.rank=i+1;h.pct=h.amount/supply*100});
+ prog(true,'Spotting pools…',25);
+ for(let i=0;i<holders.length;i+=100){const ch=holders.slice(i,i+100);const r=await rpc('getMultipleAccounts',[ch.map(h=>h.addr),{encoding:'base64',dataSlice:{offset:0,length:0}}]);r.value.forEach((v,j)=>{if(v&&v.owner!==SYS)ch[j].program=true})}
+ const set=new Set(holders.map(h=>h.addr)),wallets=holders.filter(h=>!h.program);let done=0;const step=()=>{done++;prog(true,`Tracing funding and transfers… ${done}/${wallets.length*2}`,28+65*done/(wallets.length*2))};
+ const links=[];
+ await Promise.all(wallets.map(async h=>{
+  try{const f=await findFunder(h.addr);Object.assign(h,{funder:f.funder,fundSol:f.sol,fundTime:f.time,busy:f.busy})}catch{}step();
+  try{const txs=await enhanced(h.addr,100);for(const t of txs||[])for(const x of [...(t.nativeTransfers||[]).map(n=>({...n,k:'sol'})),...(t.tokenTransfers||[]).map(n=>({...n,k:'token'}))]){const o=x.fromUserAccount===h.addr?x.toUserAccount:x.toUserAccount===h.addr?x.fromUserAccount:null;if(o&&o!==h.addr&&set.has(o))links.push({a:h.addr,b:o,kind:x.k})}}catch{}step()}));
+ const fc={};wallets.forEach(h=>{if(h.funder)fc[h.funder]=(fc[h.funder]||0)+1});const shared=Object.keys(fc).filter(f=>fc[f]>=2);
+ prog(true,'Checking funders for exchanges…',95);const busy={};await Promise.all(shared.map(async f=>{try{busy[f]=await isBusy(f)}catch{}}));
+ prog(false);const launch=Feed.mints.get(mint);
+ return {mint,name,symbol,image,auth,dev:launch?.dev||'',supply,complete,scanned,holders,links,busy,sample:false};
 }
-const parseJSON=t=>{const a=t.indexOf('{'),b=t.lastIndexOf('}');return JSON.parse(t.slice(a,b+1))};
-function context(){
-  const d=B,A=d.A;
-  return JSON.stringify({token:{name:d.name,symbol:d.symbol,mint:d.mint},stats:{top10_pct_no_pools:+A.top10.toFixed(2),clustered_pct:+A.clustered.toFixed(2),local_risk:A.risk},
-    holders:d.holders.map(h=>({rank:h.rank,addr:h.addr,pct:+h.pct.toFixed(3),pool:!!h.program,group:h.cluster,funder:h.funder||null,funded_at:h.fundTime?new Date(h.fundTime*1000).toISOString():null,first_sol:h.fundSol||null})),
-    groups:A.clusters.map(c=>({id:c.id,wallets:c.members.length,pct:+c.pct.toFixed(2),funder:c.funder||null,funding_span_minutes:c.span!=null?Math.round(c.span/60):null})),
-    direct_transfers:A.direct.map(l=>[l.a,l.b,l.kind])});
-}
-const SYS_AI='You analyse Solana token holder data for a crypto trader. Data: top holders, pools (exclude from concentration), groups of wallets linked by a shared first funder or direct transfers, and funding times. Be plain, short and concrete. Never invent data that is not in the JSON. Not financial advice.';
-async function aiReport(){
-  const out=$('aiReport'),btn=$('aiBtn');btn.disabled=true;out.innerHTML='<p class="muted">Thinking…</p>';
-  try{
-    const t=await claude(SYS_AI,'Data:\n'+context()+'\n\nReturn only JSON: {"risk":0-100,"verdict":"one short sentence","points":["3 to 5 short findings, mention group ids and % where useful"]}');
-    const j=parseJSON(t);
-    out.innerHTML=`<p><b>${esc(j.verdict)}</b></p><p class="muted">AI risk: ${esc(j.risk)} / 100</p><ul>${(j.points||[]).map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`;
-  }catch(e){out.innerHTML=`<p class="muted">${esc(e.message)}</p>`}
-  btn.disabled=false;
-}
-async function aiAsk(){
-  const q=$('askIn').value.trim();if(!q)return;$('askIn').value='';
-  const box=document.createElement('div');box.innerHTML=`<div class="q">${esc(q)}</div><div class="muted">Thinking…</div>`;$('chat').prepend(box);
-  try{
-    const t=await claude(SYS_AI,'Data:\n'+context()+'\n\nQuestion: '+q+'\n\nReturn only JSON: {"answer":"short plain answer","highlight":["holder addresses that match, if any"]}');
-    const j=parseJSON(t);
-    box.lastChild.className='';box.lastChild.textContent=j.answer;
-    const hl=(j.highlight||[]).filter(a=>B.holders.some(h=>h.addr===a));
-    if(hl.length){focusSet=new Set(hl);graphB.focus(focusSet);const n=document.createElement('div');n.className='muted';n.textContent=`Highlighted ${hl.length} wallet${hl.length>1?'s':''} on the map.`;box.append(n)}
-  }catch(e){box.lastChild.textContent=e.message}
-}
-function hideReport(){}
+function analyse(d){
+ const hs=d.holders,by=new Map(hs.map(h=>[h.addr,h]));const P={};const find=x=>P[x]===x?x:(P[x]=find(P[x]));hs.forEach(h=>P[h.addr]=h.addr);const join=(a,b)=>{P[find(a)]=find(b)};
+ const ex=f=>ignored.has(f)||(d.busy[f]&&!ignored.has('keep:'+f));const fundGroups={};
+ hs.forEach(h=>{if(!h.program&&h.funder&&!ex(h.funder))(fundGroups[h.funder]??=[]).push(h.addr)});Object.values(fundGroups).forEach(g=>g.forEach(a=>join(a,g[0])));
+ hs.forEach(h=>{if(!h.program&&h.funder&&by.has(h.funder)&&!by.get(h.funder).program&&!ex(h.funder))join(h.addr,h.funder)});
+ const seen=new Set(),direct=[];d.links.forEach(l=>{const k=[l.a,l.b].sort().join();if(seen.has(k))return;seen.add(k);if(!by.get(l.a).program&&!by.get(l.b).program){join(l.a,l.b);direct.push(l)}});
+ const groups={};hs.forEach(h=>{h.cluster=null;if(!h.program)(groups[find(h.addr)]??=[]).push(h)});
+ const clusters=Object.values(groups).filter(g=>g.length>1).map(m=>({members:m.sort((a,b)=>b.pct-a.pct),pct:m.reduce((s,h)=>s+h.pct,0)})).sort((a,b)=>b.pct-a.pct);
+ clusters.forEach((c,i)=>{c.id='G'+(i+1);c.members.forEach(h=>h.cluster=c.id);const f={};c.members.forEach(h=>{if(h.funder)f[h.funder]=(f[h.funder]||0)+1});c.funder=Object.entries(f).sort((a,b)=>b[1]-a[1])[0]?.[0];const ts=c.members.map(h=>h.fundTime).filter(Boolean);c.span=ts.length>1?Math.max(...ts)-Math.min(...ts):null;c.watched=c.members.some(h=>Watch.has(h.addr))||(c.funder&&Watch.has(c.funder))});
+ const real=hs.filter(h=>!h.program);const top10=real.slice(0,10).reduce((s,h)=>s+h.pct,0),clustered=clusters.reduce((s,c)=>s+c.pct,0),fast=clusters.filter(c=>c.span!=null&&c.span<3600).reduce((s,c)=>s+c.pct,0);
+ const devPct=d.dev?(by.get(d.dev)?.pct||0):0;const watchedPct=real.filter(h=>Watch.has(h.addr)||(h.funder&&Watch.has(h.funder))).reduce((s,h)=>s+h.pct,0);
+ const risk=Math.max(0,Math.min(100,Math.round(clustered*1.3+top10*.35+fast*.6+devPct*.8+watchedPct*2)));
+ return {clusters,direct,fundGroups,top10,clustered,risk,ex,devPct,watchedPct}}
+function renderB(){
+ const d=B,A=d.A=analyse(d);$('empty').hidden=true;const nodes=[],links=[];
+ d.holders.forEach(h=>{const r=Math.min(64,6+Math.sqrt(h.pct)*9);const w=Watch.has(h.addr);
+  const fill=h.program?'transparent':h.cluster?`color-mix(in srgb,#BC9459 ${100-((+h.cluster.slice(1)-1)%4)*14}%,#fff)`:'color-mix(in srgb,#BC9459 28%,#4D4E56)';
+  nodes.push({id:h.addr,r,fill,h,stroke:h.program?'#fff':w?'#fff':null,sw:h.program?1.5:w?3:0,dash:h.program?'4 3':null,label:h.addr===d.dev?'DEV':h.cluster||(h.program?'Pool':''),labelInk:h.program?'#fff':'#4D2B17',
+   tip:`<b>#${h.rank} ${esc(short(h.addr))}</b><br>${fmtPct(h.pct)} of supply${h.program?'<br>Pool / program':''}${h.cluster?'<br>Group '+h.cluster:''}${w?'<br><b>On your watchlist</b>':''}${h.fundTime?'<br>Funded '+esc(fmtTime(h.fundTime)):''}`})});
+ const ids=new Set(nodes.map(n=>n.id));
+ Object.entries(A.fundGroups).forEach(([f,m])=>{if(!ids.has(f)&&m.length>=2){ids.add(f);nodes.push({id:f,r:6,fill:'#4D2B17',stroke:'#BC9459',sw:2,funderNode:true,tip:`<b>Funding wallet ${esc(short(f))}</b><br>Funded ${m.length} holders`})}m.forEach(a=>{if(ids.has(f))links.push({source:a,target:f,kind:'funded'})})});
+ A.direct.forEach(l=>links.push({source:l.a,target:l.b,kind:l.kind}));B.nodes=nodes;graphB.draw(nodes,links);focusSet=null;sideB()}
+function sideB(){
+ const d=B,A=d.A,lvl=A.risk<30?'Low':A.risk<60?'Medium':'High';
+ $('sideB').innerHTML=`<div class="card"><div style="display:flex;gap:12px;align-items:center">${d.image?`<img src="${esc(d.image)}" style="width:48px;height:48px;border-radius:12px;object-fit:cover">`:''}<div><div style="font-size:18px;font-weight:800">${esc(d.name||'Token')} <span class="muted">${d.symbol?'$'+esc(d.symbol):''}</span></div>${d.sample?'<span class="muted">Sample data</span>':addrTag(d.mint)}</div></div>
+  <div class="row" style="margin-top:10px"><span class="muted">Top 10 wallets (no pools)</span><b>${fmtPct(A.top10)}</b></div>
+  <div class="row"><span class="muted">Held by connected groups</span><b>${fmtPct(A.clustered)}</b></div>
+  ${d.dev?`<div class="row"><span class="muted">Dev ${addrTag(d.dev)} holds</span><b>${fmtPct(A.devPct)}</b></div>`:''}
+  ${A.watchedPct?`<div class="row"><span class="flag">Held by your watched network</span><b class="flag">${fmtPct(A.watchedPct)}</b></div>`:''}
+  ${d.complete?'':`<p class="muted">Big token: scanned the first ${d.scanned.toLocaleString()} accounts.</p>`}
+  ${d.sample?'':`<div class="btns"><a class="ghost sm" style="text-decoration:none;border:1px solid var(--line);border-radius:9px;padding:6px 10px;font-size:12px" target="_blank" rel="noopener" href="https://pump.fun/coin/${esc(d.mint)}">pump.fun</a><a class="ghost sm" style="text-decoration:none;border:1px solid var(--line);border-radius:9px;padding:6px 10px;font-size:12px" target="_blank" rel="noopener" href="https://solscan.io/token/${esc(d.mint)}">Solscan</a>${d.dev?`<button class="ghost sm" data-trace="${esc(d.dev)}">Trace dev</button>`:''}</div>`}</div>
+ <div class="card"><h3>Risk</h3><div style="font-size:30px;font-weight:800">${A.risk}<span class="muted" style="font-size:14px"> / 100 · ${lvl}</span></div><div class="meter"><b style="width:${A.risk}%"></b></div><p class="muted" style="margin:0">From grouped supply, top 10, fast funding, dev share and your watched wallets.</p></div>
+ <div class="card"><h3>Connected groups (${A.clusters.length})</h3>${A.clusters.map(c=>`<div class="cl" data-c="${c.id}"><div class="g">${c.id}</div><div>${c.members.length} wallets${c.span!=null&&c.span<3600?' <span class="flag">funded within 1h</span>':''}${c.watched?' <span class="flag">watched</span>':''}<div class="muted">${c.funder?'Same funder '+addrTag(c.funder):'Direct transfers'}</div></div><b>${fmtPct(c.pct)}</b></div>`).join('')||'<p class="muted" style="margin:0">No connected wallets found.</p>'}</div>
+ <div class="card"><h3>AI verdict</h3><div id="aiB"><p class="muted">One tap for a plain-language verdict on this coin.</p></div><div class="btns"><button id="aiBBtn">Get verdict</button><button class="ghost" id="aiBAsk">Ask more in AI</button></div></div>
+ <div class="card" id="detail" hidden></div>`;
+ bindDetail($('sideB'));
+ document.querySelectorAll('#sideB .cl').forEach(el=>el.onclick=()=>{const c=A.clusters.find(x=>x.id===el.dataset.c);document.querySelectorAll('.cl').forEach(x=>x.classList.toggle('sel',x===el));focusSet=new Set(c.members.map(h=>h.addr));if(c.funder)focusSet.add(c.funder);graphB.focus(focusSet);showCluster(c)});
+ $('aiBBtn').onclick=()=>aiInto('aiB',SKILL.rug,ctxScan());$('aiBAsk').onclick=()=>{go('ai');$('aiIn').value='About the coin I just scanned: ';$('aiIn').focus()}}
+function showCluster(c){const el=$('detail');el.hidden=false;el.innerHTML=`<h3>Group ${c.id} · ${fmtPct(c.pct)}</h3>${c.funder?`<p class="muted" style="margin:0 0 6px">Funded by ${addrTag(c.funder)}</p><div class="btns"><button class="ghost sm" data-ignore="${esc(c.funder)}">This is an exchange, ignore it</button><button class="ghost sm" data-watch="${esc(c.funder)}">Watch funder</button></div>`:''}${c.members.map(h=>`<div class="row"><span>#${h.rank} ${addrTag(h.addr)}</span><span>${fmtPct(h.pct)}</span></div>`).join('')}`;bindDetail(el);el.scrollIntoView({behavior:'smooth',block:'nearest'})}
+function pickB(n){const el=$('detail');if(!el)return;el.hidden=false;
+ if(n.funderNode){const m=B.A.fundGroups[n.id]||[];focusSet=new Set([n.id,...m]);graphB.focus(focusSet);el.innerHTML=`<h3>Funding wallet</h3>${addrTag(n.id,true)}<p class="muted">Sent the first SOL to ${m.length} holders.${B.busy[n.id]?' Very busy wallet, likely an exchange.':''}</p>${walletLinks(n.id)}<div class="btns"><button class="ghost sm" data-ignore="${esc(n.id)}">${B.A.ex(n.id)?'Not an exchange, connect them':'This is an exchange, ignore it'}</button></div>`}
+ else{const h=n.h;const set=new Set([h.addr]);if(h.funder)set.add(h.funder);B.A.direct.forEach(l=>{if(l.a===h.addr)set.add(l.b);if(l.b===h.addr)set.add(l.a)});focusSet=set;graphB.focus(set);
+  el.innerHTML=`<h3>Holder #${h.rank}${h.cluster?' · Group '+h.cluster:''}</h3>${addrTag(h.addr,true)}<div class="row" style="margin-top:6px"><span class="muted">Share</span><b>${fmtPct(h.pct)}</b></div>${h.program?'<p class="muted">Pool or program account.</p>':`<div class="row"><span class="muted">Funded by</span><span>${h.funder?addrTag(h.funder):h.busy?'old wallet':'unknown'}</span></div><div class="row"><span class="muted">First SOL</span><span>${h.fundSol?sol(h.fundSol)+' SOL':'–'}</span></div><div class="row"><span class="muted">Funded on</span><span>${esc(fmtTime(h.fundTime))}</span></div>`}${walletLinks(h.addr)}`}
+ bindDetail(el);el.scrollIntoView({behavior:'smooth',block:'nearest'})}
 
-/* ---------- sample data ---------- */
-const B58='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
-let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
-const fakeAddr=()=>Array.from({length:44},()=>B58[Math.floor(rnd()*58)]).join('');
-function demoData(){
-  seed=7;const now=Math.floor(Date.now()/1000)-86400*3;
-  const hs=[];const add=(pct,o={})=>hs.push({addr:fakeAddr(),pct,...o});
-  add(21.4,{program:true});
-  const dev=fakeAddr(),f2=fakeAddr(),cex=fakeAddr();
-  [6.1,4.8,4.2,3.9,3.1,2.6,2.2].forEach((p,i)=>add(p,{funder:dev,fundSol:1.2+i*.1,fundTime:now+i*90}));
-  [3.4,2.1,1.6].forEach((p,i)=>add(p,{funder:f2,fundSol:.5,fundTime:now+7200+i*400}));
-  for(let i=0;i<29;i++)add(+(2.4*Math.pow(.88,i)+.1).toFixed(2),{funder:i%3?fakeAddr():cex,fundSol:+(rnd()*3).toFixed(2),fundTime:now-86400*(5+Math.floor(rnd()*200))});
-  hs.sort((a,b)=>b.pct-a.pct).forEach((h,i)=>{h.rank=i+1;h.amount=h.pct*1e7});
-  const links=[{a:hs.find(h=>h.funder===f2).addr,b:hs.filter(h=>!h.program&&!h.funder)[0]?.addr||hs[20].addr,kind:'token'}];
-  return {mint:'Sample token address',name:'Sample Token',symbol:'SMPL',supply:1e9,complete:true,scanned:4210,holders:hs,links,busy:{[cex]:true},sample:true};
-}
+/* sample */
+const B58='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;const fakeAddr=()=>Array.from({length:44},()=>B58[Math.floor(rnd()*58)]).join('');
+function demoData(){seed=7;const now=Math.floor(Date.now()/1000)-86400*3;const hs=[];const add=(pct,o={})=>hs.push({addr:fakeAddr(),pct,...o});add(21.4,{program:true});const dev=fakeAddr(),f2=fakeAddr(),cex=fakeAddr();
+ [6.1,4.8,4.2,3.9,3.1,2.6,2.2].forEach((p,i)=>add(p,{funder:dev,fundSol:1.2+i*.1,fundTime:now+i*90}));[3.4,2.1,1.6].forEach((p,i)=>add(p,{funder:f2,fundSol:.5,fundTime:now+7200+i*400}));
+ for(let i=0;i<29;i++)add(+(2.4*Math.pow(.88,i)+.1).toFixed(2),{funder:i%3?fakeAddr():cex,fundSol:+(rnd()*3).toFixed(2),fundTime:now-86400*(5+Math.floor(rnd()*200))});
+ hs.sort((a,b)=>b.pct-a.pct).forEach((h,i)=>{h.rank=i+1;h.amount=h.pct*1e7});const links=[{a:hs.find(h=>h.funder===f2).addr,b:hs[20].addr,kind:'token'}];
+ return {mint:'sample',name:'Sample Token',symbol:'SMPL',supply:1e9,complete:true,scanned:4210,holders:hs,links,busy:{[cex]:true},sample:true,dev:''}}
 
-/* ================= WALLET TRACE ================= */
-const graphT=makeGraph($('svg2'),$('tip2'),pickT);
-let T=null;
-$('traceForm').onsubmit=async e=>{
-  e.preventDefault();const w=$('wallet').value.trim();if(!w)return;
-  if(!keys.helius){$('openSettings').click();return}
-  $('traceBtn').disabled=true;
-  try{T=await trace(w,+$('levels').value);renderT()}catch(err){prog(true,'Error: '+err.message,0,'2')}
-  finally{$('traceBtn').disabled=false}
-};
-$('demoTrace').onclick=()=>{T=demoTrace();renderT()};
+/* ============ TRACE ============ */
+const graphT=makeGraph($('svg2'),$('tip2'),pickT);let T=null;
+$('traceForm').onsubmit=async e=>{e.preventDefault();const w=$('wallet').value.trim();if(!w||needKey())return;$('traceBtn').disabled=true;try{T=await trace(w,+$('levels').value);renderT()}catch(err){prog(true,'Error: '+err.message,0,'2')}finally{$('traceBtn').disabled=false}};
+async function trace(addr,levels){const chain=[];let cur=addr,stop='';
+ for(let i=0;i<levels;i++){prog(true,`Finding who funded level ${i+1}…`,8+i*(80/levels),'2');const f=await findFunder(cur);if(!f.funder){stop=f.busy?'Wallet is too old to trace further.':'No funder found.';break}
+  const busy=await isBusy(f.funder);chain.push({from:f.funder,to:cur,sol:f.sol,time:f.time,busy});if(busy){stop='Reached a very busy wallet (likely an exchange). Stopped here.';break}cur=f.funder}
+ let siblings=[];const first=chain[0];
+ if(first&&!first.busy){prog(true,'Finding other wallets paid by the same funder…',90,'2');const txs=await enhanced(first.from,100);const m=new Map();for(const t of txs||[])for(const n of t.nativeTransfers||[])if(n.fromUserAccount===first.from&&n.toUserAccount!==addr&&n.toUserAccount!==first.from&&n.amount>0){const s=m.get(n.toUserAccount)||{addr:n.toUserAccount,sol:0,times:0};s.sol+=n.amount/1e9;s.times++;m.set(n.toUserAccount,s)}siblings=[...m.values()].sort((a,b)=>b.sol-a.sol).slice(0,40)}
+ prog(false,'',100,'2');return {addr,chain,siblings,stop}}
+function renderT(){$('empty2').hidden=true;
+ const nodes=[{id:T.addr,r:22,fill:'#BC9459',label:'Target',tip:`<b>Target</b><br>${esc(short(T.addr))}`}],links=[];
+ T.chain.forEach((c,i)=>{nodes.push({id:c.from,r:Math.max(9,16-i),fill:c.busy?'transparent':'#4D2B17',stroke:Watch.has(c.from)?'#fff':'#BC9459',sw:2,dash:c.busy?'4 3':null,label:'L'+(i+1),labelInk:'#fff',c,tip:`<b>Level ${i+1}</b><br>${esc(short(c.from))}<br>${sol(c.sol)} SOL · ${esc(fmtTime(c.time))}${c.busy?'<br>Likely exchange':''}`});links.push({source:c.to,target:c.from,kind:'funded'})});
+ T.siblings.forEach(s=>{if(nodes.some(n=>n.id===s.addr))return;nodes.push({id:s.addr,r:Math.min(16,6+Math.sqrt(s.sol)*3),fill:'color-mix(in srgb,#BC9459 45%,#fff)',s,tip:`<b>Also paid by L1</b><br>${esc(short(s.addr))}<br>${sol(s.sol)} SOL`});links.push({source:s.addr,target:T.chain[0].from,kind:'funded'})});
+ graphT.draw(nodes,links);
+ $('sideT').innerHTML=`<div class="card"><h3>Target</h3>${addrTag(T.addr,true)}${walletLinks(T.addr)}</div>
+ <div class="card"><h3>Funding path</h3>${T.chain.map((c,i)=>`<div class="row"><span class="muted">Level ${i+1}</span>${addrTag(c.from)}</div><div class="muted" style="margin:-2px 0 6px;font-size:12px">${sol(c.sol)} SOL · ${esc(fmtTime(c.time))}${c.busy?' · likely exchange':''}${Watch.has(c.from)?' · <span class="flag">watched</span>':''}</div>`).join('')||'<p class="muted" style="margin:0">No funder found.</p>'}${T.stop?`<p class="muted">${esc(T.stop)}</p>`:''}${T.chain.length?`<div class="btns"><button class="ghost sm" id="watchPath">Watch whole path</button></div>`:''}</div>
+ <div class="card"><h3>Likely same owner (${T.siblings.length})</h3><p class="muted" style="margin:0 0 6px">Other wallets the direct funder sent SOL to.</p>${T.siblings.map(s=>`<div class="row">${addrTag(s.addr)}<span>${sol(s.sol)} SOL</span></div>`).join('')||'<p class="muted" style="margin:0">None found.</p>'}</div>
+ <div class="card"><h3>AI read</h3><div id="aiT"><p class="muted">Explain who is likely behind this wallet's money.</p></div><div class="btns"><button id="aiTBtn">Explain</button></div></div><div class="card" id="detail2" hidden></div>`;
+ bindDetail($('sideT'));$('aiTBtn').onclick=()=>aiInto('aiT',SKILL.wallet,ctxTrace());
+ $('watchPath')&&($('watchPath').onclick=()=>{T.chain.forEach((c,i)=>{if(!c.busy)Watch.add(c.from,'Trace L'+(i+1)+' of '+short(T.addr),true)});Watch.add(T.addr,'Traced wallet',true);toast('Path added to Watch')})}
+function pickT(n){const el=$('detail2');if(!el)return;el.hidden=false;el.innerHTML=`<h3>${n.c?'Funder':n.s?'Same-funder wallet':'Target'}</h3>${addrTag(n.id,true)}${walletLinks(n.id)}`;bindDetail(el);el.scrollIntoView({behavior:'smooth',block:'nearest'})}
 
-async function trace(addr,levels){
-  const chain=[];let cur=addr,stop='';
-  for(let i=0;i<levels;i++){
-    prog(true,`Finding who funded level ${i+1}…`,10+i*20,'2');
-    const f=await findFunder(cur);
-    if(!f.funder){stop=f.busy?'Wallet is too old to trace further.':'No funder found.';break}
-    const busy=await isBusy(f.funder);
-    chain.push({from:f.funder,to:cur,sol:f.sol,time:f.time,busy});
-    if(busy){stop='Reached a very busy wallet (likely an exchange). Stopped here.';break}
-    cur=f.funder;
-  }
-  let siblings=[];
-  const first=chain[0];
-  if(first&&!first.busy){
-    prog(true,'Looking for other wallets paid by the same funder…',85,'2');
-    const txs=await enhanced(first.from,100);
-    const m=new Map();
-    for(const t of txs||[])for(const n of t.nativeTransfers||[])
-      if(n.fromUserAccount===first.from&&n.toUserAccount!==addr&&n.toUserAccount!==first.from&&n.amount>0){
-        const s=m.get(n.toUserAccount)||{addr:n.toUserAccount,sol:0,times:0,last:t.timestamp};s.sol+=n.amount/1e9;s.times++;m.set(n.toUserAccount,s);
-      }
-    siblings=[...m.values()].sort((a,b)=>b.sol-a.sol).slice(0,40);
-  }
-  prog(false,'',100,'2');
-  return {addr,chain,siblings,stop,sample:false};
-}
-function renderT(){
-  $('empty2').hidden=true;
-  const nodes=[{id:T.addr,r:22,fill:'#BC9459',label:'You',tip:`<b>Target wallet</b><br>${addrTag(T.addr)}`}],links=[];
-  T.chain.forEach((c,i)=>{nodes.push({id:c.from,r:16-i*2,fill:c.busy?'transparent':'#4D2B17',stroke:'#BC9459',sw:2,dash:c.busy?'4 3':null,label:'L'+(i+1),labelInk:'#fff',
-    tip:`<b>Level ${i+1} funder</b><br>${addrTag(c.from)}<br>Sent ${c.sol?c.sol.toFixed(3):'?'} SOL<br>${esc(fmtTime(c.time))}${c.busy?'<br>Likely exchange':''}`,c});
-    links.push({source:c.to,target:c.from,kind:'funded'})});
-  T.siblings.forEach(s=>{nodes.push({id:s.addr,r:Math.min(16,6+Math.sqrt(s.sol)*3),fill:'color-mix(in srgb,#BC9459 45%,#fff)',s,
-    tip:`<b>Also paid by L1</b><br>${addrTag(s.addr)}<br>${s.sol.toFixed(3)} SOL in ${s.times} transfer${s.times>1?'s':''}`});
-    links.push({source:s.addr,target:T.chain[0].from,kind:'funded'})});
-  graphT.draw(nodes,links);
-  $('sideT').innerHTML=`
-  <div class="card">${T.sample?'<p class="muted" style="margin:0 0 6px">Sample data</p>':''}<h3>Target</h3><div class="mono">${esc(T.addr)}</div>${walletLinks(T.addr)}</div>
-  <div class="card"><h3>Funding path</h3>
-    ${T.chain.map((c,i)=>`<div class="row"><span>Level ${i+1}</span><span class="mono">${addrTag(c.from)}</span></div><div class="muted" style="margin-bottom:6px">${c.sol?c.sol.toFixed(3)+' SOL · ':''}${esc(fmtTime(c.time))}${c.busy?' · likely exchange':''}</div>`).join('')||'<p class="muted" style="margin:0">No funder found.</p>'}
-    ${T.stop?`<p class="muted">${esc(T.stop)}</p>`:''}
-  </div>
-  <div class="card"><h3>Likely same owner (${T.siblings.length})</h3>
-    <p class="muted" style="margin:0 0 6px">Other wallets the direct funder sent SOL to (last 100 transactions).</p>
-    ${T.siblings.map(s=>`<div class="row"><span class="mono">${addrTag(s.addr)}</span><span>${s.sol.toFixed(2)} SOL</span></div>`).join('')||'<p class="muted" style="margin:0">None found.</p>'}
-  </div>
-  <div class="card ai"><h3>AI analyst</h3><div id="aiT"><p class="muted">Ask the AI to explain this wallet's connections.</p></div><div class="btns"><button id="aiTBtn">Explain</button></div></div>
-  <div class="card" id="detail2" hidden></div>`;
-  bindDetail($('sideT'));
-  $('aiTBtn').onclick=async()=>{
-    const out=$('aiT');$('aiTBtn').disabled=true;out.innerHTML='<p class="muted">Thinking…</p>';
-    try{
-      const t=await claude('You analyse Solana wallet funding paths. Be plain and short. Never invent data. Not financial advice.',
-        'Data:\n'+JSON.stringify({target:T.addr,funding_path:T.chain.map(c=>({funder:c.from,funded:c.to,sol:c.sol,time:c.time?new Date(c.time*1000).toISOString():null,likely_exchange:c.busy})),same_funder_wallets:T.siblings.map(s=>({addr:s.addr,sol:+s.sol.toFixed(3),transfers:s.times})),note:T.stop})+
-        '\n\nReturn only JSON: {"summary":"one sentence","points":["3 to 5 short findings: which wallets are most likely the same owner and why"]}');
-      const j=parseJSON(t);out.innerHTML=`<p><b>${esc(j.summary)}</b></p><ul>${(j.points||[]).map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`;
-    }catch(e){out.innerHTML=`<p class="muted">${esc(e.message)}</p>`}
-    $('aiTBtn').disabled=false;
-  };
-}
-function pickT(n){
-  const el=$('detail2');if(!el)return;el.hidden=false;
-  el.innerHTML=`<h3>${n.c?'Funder':n.s?'Same-funder wallet':'Target'}</h3><div class="mono">${esc(n.id)}</div>${walletLinks(n.id)}`;
-  bindDetail(el);el.scrollIntoView({behavior:'smooth',block:'nearest'});
-}
-function demoTrace(){
-  seed=11;const now=Math.floor(Date.now()/1000);const a=fakeAddr(),f1=fakeAddr(),f2=fakeAddr();
-  return {addr:a,sample:true,stop:'Reached a very busy wallet (likely an exchange). Stopped here.',
-    chain:[{from:f1,to:a,sol:1.5,time:now-86400*12,busy:false},{from:f2,to:f1,sol:25,time:now-86400*40,busy:true}],
-    siblings:Array.from({length:9},(_,i)=>({addr:fakeAddr(),sol:+(3-i*.3).toFixed(2),times:1+(i%3),last:now}))};
-}
+/* ============ CASE ============ */
+$('caseTl').innerHTML=CASE.steps.map(([h,b])=>`<div class="st"><b>${esc(h)}</b><div class="muted" style="line-height:1.6">${b.replace(/<span data-a="([^"]+)"><\/span>/g,(_,a)=>addrTag(a))}</div></div>`).join('');
+let caseG=null;
+function drawCase(){if(caseG)return;caseG=makeGraph($('svg3'),$('tip3'),n=>{toast(n.l);copyText(n.id)});setTimeout(()=>{
+ const nodes=CASE.wallets.map(([a,l],i)=>({id:a,l,r:i===5?20:i===9?18:i>=10?9:13,fill:i===5||i===3?'#BC9459':i>=10?'color-mix(in srgb,#BC9459 45%,#fff)':'#4D2B17',stroke:'#BC9459',sw:2,label:i===5?'DEV':i===3?'DEV1':i===9?'$':'',labelInk:i===9?'#fff':'#4D2B17',tip:`<b>${esc(l)}</b><br>${esc(short(a))}<br><span class="muted">Tap to copy</span>`}));
+ caseG.draw(nodes,CASE.links.map(([s,t])=>({source:CASE.wallets[s][0],target:CASE.wallets[t][0],kind:'funded'})))},60)}
 
-if(!window.d3){$('empty').innerHTML='<div><b>No internet connection</b>This tool needs internet to load the map library.</div>'}
-}
+/* ============ AI ============ */
+const SKILL={
+ rug:'You are a pump.fun rug-pull and bundle detector. From the data, give: a clear verdict (SAFE-ish / RISKY / LIKELY RUG), the 3-5 strongest reasons with numbers, and what to watch next. Plain short sentences.',
+ wallet:'You are an on-chain investigator. From the funding path and sibling wallets, explain who likely controls this money, which wallets are probably the same owner, and any tricks (peel chains, single-use wallets, exchange hops). Plain short sentences.',
+ general:'You are Watchtower AI, an expert Solana and pump.fun on-chain analyst helping a trader. You can see the app state as JSON. Be concrete, cite addresses (short form) and numbers from the data, never invent data, say when data is missing. Short paragraphs or bullets. Not financial advice.'};
+async function claude(system,user,max=1400){if(!keys.anthropic)throw new Error('Add your Anthropic key in Settings to use AI.');
+ const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':keys.anthropic,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-5-5',max_tokens:max,system,messages:[{role:'user',content:user}]})});
+ const j=await r.json();if(!r.ok)throw new Error(j.error?.message||'AI request failed');return j.content.map(c=>c.text||'').join('')}
+const ctxScan=()=>B?{token:{name:B.name,symbol:B.symbol,mint:B.mint,dev:B.dev||null},stats:{top10:+B.A.top10.toFixed(2),grouped:+B.A.clustered.toFixed(2),dev_pct:+B.A.devPct.toFixed(2),held_by_watched_wallets:+B.A.watchedPct.toFixed(2),risk:B.A.risk},holders:B.holders.map(h=>({r:h.rank,a:h.addr,pct:+h.pct.toFixed(3),pool:!!h.program,group:h.cluster,funder:h.funder||null,funded:h.fundTime?new Date(h.fundTime*1000).toISOString():null,watched:Watch.has(h.addr)})),groups:B.A.clusters.map(c=>({id:c.id,n:c.members.length,pct:+c.pct.toFixed(2),funder:c.funder||null,span_min:c.span!=null?Math.round(c.span/60):null}))}:null;
+const ctxTrace=()=>T?{target:T.addr,path:T.chain.map(c=>({funder:c.from,funded:c.to,sol:c.sol,time:c.time?new Date(c.time*1000).toISOString():null,exchange:c.busy,watched:Watch.has(c.from)})),same_funder:T.siblings.map(s=>({a:s.addr,sol:+s.sol.toFixed(3)})),note:T.stop}:null;
+const ctxAll=()=>({watchlist:Watch.list.slice(0,60).map(w=>({a:w.a,label:w.l})),recent_alerts:Watch.alerts.slice(0,25).map(a=>({wallet:a.a,what:a.txt.replace(/<[^>]+>/g,''),detail:(a.extra||'').replace(/<[^>]+>/g,' '),at:new Date(a.ts).toISOString()})),
+ latest_launches:Feed.items.slice(0,30).map(i=>({name:i.name,symbol:i.symbol,mint:i.mint,dev:i.dev,dev_buy_sol:i.buySol,dev_pct:+(i.pct||0).toFixed(2),flag:i.flag||null,graduated:!!i.mig,funder:i.funder||null})),
+ case_file:CASE.steps.map(([h,b])=>h+': '+b.replace(/<span data-a="([^"]+)"><\/span>/g,'$1')),last_scan:ctxScan(),last_trace:ctxTrace()});
+async function aiInto(id,skill,data){const out=$(id);out.innerHTML='<p class="muted">Thinking…</p>';try{const t=await claude(skill+' Not financial advice.','Data:\n'+JSON.stringify(data));out.innerHTML=`<div style="white-space:pre-wrap;line-height:1.55">${esc(t)}</div>`}catch(e){out.innerHTML=`<p class="muted">${esc(e.message)}</p>`}}
+async function aiLaunch(mint){const it=Feed.mints.get(mint);go('ai');addMsg('u',`AI check: ${it?.name||''} ($${it?.symbol||''})`);const m=addMsg('a','Checking the dev and holders…');
+ try{if(!keys.helius)throw new Error('Add your Helius key in Settings.');const f=await findFunder(it.dev).catch(()=>({}));let holders=[];try{const r=await rpc('getTokenLargestAccounts',[mint]);holders=r.value.slice(0,12).map(x=>({acct:x.address,ui:x.uiAmount}))}catch{}
+  const t=await claude(SKILL.rug+' Not financial advice.','Data:\n'+JSON.stringify({launch:it,dev_funder:f,dev_funder_watched:f.funder?Watch.has(f.funder):false,dev_watched:Watch.has(it.dev),largest_token_accounts:holders}));m.textContent=t}catch(e){m.textContent=e.message}}
+function addMsg(who,txt){const d=document.createElement('div');d.className='msg '+who;d.textContent=txt;$('aiChat').append(d);d.scrollIntoView({behavior:'smooth',block:'end'});return d}
+const hist=[];
+$('aiForm').onsubmit=async e=>{e.preventDefault();const q=$('aiIn').value.trim();if(!q)return;$('aiIn').value='';addMsg('u',q);const m=addMsg('a','Thinking…');
+ try{if(!keys.anthropic)throw new Error('Add your Anthropic key in Settings to use AI.');hist.push({role:'user',content:q});
+  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':keys.anthropic,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-5-5',max_tokens:1600,system:SKILL.general+'\n\nApp state:\n'+JSON.stringify(ctxAll()),messages:hist.slice(-12)})});
+  const j=await r.json();if(!r.ok)throw new Error(j.error?.message||'AI request failed');const t=j.content.map(c=>c.text||'').join('');hist.push({role:'assistant',content:t});m.textContent=t}catch(err){hist.pop();m.textContent=err.message}};
+$('aiIn').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('aiForm').requestSubmit()}};
+const CHIPS=[['🚨 What is the dev doing right now?','Based on my watchlist and recent alerts, what is the dev network doing right now and what will they likely do next?'],['🧾 Summarize today\'s alerts','Summarize all recent alerts in plain words, most important first.'],['🔍 Rug check my last scan','Do a rug and bundle check on the coin I scanned last.'],['🕵️ Explain my last trace','Explain the wallet I traced last: who likely controls it and which wallets are the same owner.'],['🚀 Best and worst new launches','Look at the latest launches. Which look like coordinated dev/bot launches and which look cleaner? Explain why.'],['📄 Write a case report','Write a short, clear report on the Claude dev case for a police/exchange complaint: timeline, wallets, amounts, tricks used.']];
+$('chips').innerHTML=CHIPS.map(([l],i)=>`<button class="chip" data-i="${i}">${esc(l)}</button>`).join('');
+$('chips').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{$('aiIn').value=CHIPS[b.dataset.i][1];$('aiForm').requestSubmit()});
+$('aiAl').onclick=()=>{go('ai');$('aiIn').value=CHIPS[1][1];$('aiForm').requestSubmit()};
+addMsg('a','Hi. I can rug-check coins, explain wallets, summarize alerts and write reports. Tap a button above or ask anything.');
+
+/* ============ start ============ */
+Watch.init();Feed.connect();
+if(!keys.helius)setTimeout(()=>toast('Tap Settings and add your Helius key'),800);
+if(!window.d3)$('empty').innerHTML='<div><b>No internet</b>The map library could not load.</div>';
 </script>
 </body>
 </html>

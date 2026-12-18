@@ -1,5 +1,5 @@
-# Wallet Tracker
+# Watchtower
 
 Live: https://xanaonx-pixel.github.io/wallet-tracker-site/
 
-Bubble map + wallet trace for Solana. Add your own Helius (and optional Anthropic) key in Settings — keys are stored only in your browser.
+Solana wallet watcher: live pump.fun launches, real-time wallet alerts, token holder bubble map, wallet funding trace, case file and AI analyst. Keys stay in your browser.
