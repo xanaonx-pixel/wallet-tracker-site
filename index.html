@@ -20,6 +20,10 @@ a{color:var(--gold)}
 [hidden]{display:none!important}
 .mono{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;overflow-wrap:anywhere}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.addr{cursor:pointer;font-family:ui-monospace,Menlo,Consolas,monospace;border-bottom:1px dashed #BC9459;padding:0 1px}
+.addr:active{background:#BC9459;color:#4D2B17}
+#copyToast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#BC9459;color:#4D2B17;font-weight:600;padding:10px 18px;border-radius:999px;opacity:0;transition:.2s;pointer-events:none;z-index:9999}
+#copyToast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
 </head>
 <body>
@@ -172,6 +176,10 @@ dialog input{width:100%}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const short=a=>a?a.slice(0,4)+'…'+a.slice(-4):'?';
+const addrTag=a=>a?`<span class="addr" data-addr="${esc(a)}" title="Tap to copy">${esc(short(a))}</span>`:'?';
+async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch{const x=document.createElement('textarea');x.value=t;x.setAttribute('readonly','');x.style.position='fixed';x.style.opacity='0';document.body.appendChild(x);x.select();x.setSelectionRange(0,t.length);let ok=false;try{ok=document.execCommand('copy')}catch{}x.remove();return ok}}
+function toast(msg){let el=document.getElementById('copyToast');if(!el){el=document.createElement('div');el.id='copyToast';document.body.appendChild(el)}el.textContent=msg;el.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('show'),1400)}
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-addr]');if(!t)return;e.preventDefault();e.stopPropagation();toast(await copyText(t.dataset.addr)?'Address copied':'Copy failed')},true);
 const fmtPct=p=>(p>=10?p.toFixed(1):p.toFixed(2))+'%';
 const fmtTime=t=>t?new Date(t*1000).toLocaleString([], {dateStyle:'medium',timeStyle:'short'}):'unknown';
 const SYS='11111111111111111111111111111111';
@@ -385,11 +393,11 @@ function render(){
     const fill=h.program?'transparent':h.cluster?`color-mix(in srgb,#BC9459 ${100-((+h.cluster.slice(1)-1)%4)*12}%,#fff)`:'color-mix(in srgb,#BC9459 30%,#4D4E56)';
     nodes.push({id:h.addr,r,fill,h,stroke:h.program?'#fff':null,sw:h.program?1.5:0,dash:h.program?'4 3':null,
       label:h.cluster||(h.program?'Pool':''),labelInk:h.program?'#fff':'#4D2B17',
-      tip:`<b>#${h.rank} ${esc(short(h.addr))}</b><br>${fmtPct(h.pct)} of supply${h.program?'<br>Pool / program account':''}${h.cluster?'<br>Group '+h.cluster:''}${h.fundTime?'<br>Funded '+esc(fmtTime(h.fundTime)):''}`});
+      tip:`<b>#${h.rank} ${addrTag(h.addr)}</b><br>${fmtPct(h.pct)} of supply${h.program?'<br>Pool / program account':''}${h.cluster?'<br>Group '+h.cluster:''}${h.fundTime?'<br>Funded '+esc(fmtTime(h.fundTime)):''}`});
   });
   const ids=new Set(nodes.map(n=>n.id));
   Object.entries(A.fundGroups).forEach(([f,m])=>{
-    if(!ids.has(f)&&m.length>=2){ids.add(f);nodes.push({id:f,r:6,fill:'#4D2B17',stroke:'#BC9459',sw:2,funderNode:true,tip:`<b>Funding wallet ${esc(short(f))}</b><br>Funded ${m.length} holders`})}
+    if(!ids.has(f)&&m.length>=2){ids.add(f);nodes.push({id:f,r:6,fill:'#4D2B17',stroke:'#BC9459',sw:2,funderNode:true,tip:`<b>Funding wallet ${addrTag(f)}</b><br>Funded ${m.length} holders`})}
     m.forEach(a=>{if(ids.has(f))links.push({source:a,target:f,kind:'funded'})});
   });
   A.direct.forEach(l=>links.push({source:l.a,target:l.b,kind:l.kind}));
@@ -434,7 +442,7 @@ function side(){
   </div>
   <div class="card">
     <h3>Connected groups (${A.clusters.length})</h3>
-    ${A.clusters.length?A.clusters.map(c=>`<div class="cl" data-c="${c.id}"><div class="dot">${c.id}</div><div>${c.members.length} wallets${c.span!=null&&c.span<3600?' <span class="flag">funded within 1h</span>':''}<div class="muted">${c.funder?'Same funder '+esc(short(c.funder)):'Direct transfers'}</div></div><div class="pct">${fmtPct(c.pct)}</div></div>`).join(''):'<p class="muted" style="margin:0">No connected wallets found.</p>'}
+    ${A.clusters.length?A.clusters.map(c=>`<div class="cl" data-c="${c.id}"><div class="dot">${c.id}</div><div>${c.members.length} wallets${c.span!=null&&c.span<3600?' <span class="flag">funded within 1h</span>':''}<div class="muted">${c.funder?'Same funder '+addrTag(c.funder):'Direct transfers'}</div></div><div class="pct">${fmtPct(c.pct)}</div></div>`).join(''):'<p class="muted" style="margin:0">No connected wallets found.</p>'}
   </div>
   <div class="card ai" id="aiCard">
     <h3>AI analyst</h3>
@@ -465,8 +473,8 @@ function bindDetail(el){
 function showCluster(c){
   const el=$('detail');el.hidden=false;
   el.innerHTML=`<h3>Group ${c.id} · ${fmtPct(c.pct)}</h3>
-  ${c.funder?`<p class="muted" style="margin:0 0 6px">Funded by <span class="mono">${esc(short(c.funder))}</span></p><div class="btns"><button class="ghost" data-ignore="${esc(c.funder)}">This is an exchange, ignore it</button></div>`:''}
-  ${c.members.map(h=>`<div class="row"><span class="mono">#${h.rank} ${esc(short(h.addr))}</span><span>${fmtPct(h.pct)}</span></div>`).join('')}`;
+  ${c.funder?`<p class="muted" style="margin:0 0 6px">Funded by <span class="mono">${addrTag(c.funder)}</span></p><div class="btns"><button class="ghost" data-ignore="${esc(c.funder)}">This is an exchange, ignore it</button></div>`:''}
+  ${c.members.map(h=>`<div class="row"><span class="mono">#${h.rank} ${addrTag(h.addr)}</span><span>${fmtPct(h.pct)}</span></div>`).join('')}`;
   bindDetail(el);el.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 function pickB(n){
@@ -484,7 +492,7 @@ function pickB(n){
     <div class="row" style="margin-top:6px"><span>Share</span><span>${fmtPct(h.pct)}</span></div>
     <div class="row"><span>Amount</span><span>${h.amount.toLocaleString(undefined,{maximumFractionDigits:0})}</span></div>
     ${h.program?'<p class="muted">Pool or program account. Not counted in groups.</p>':`
-    <div class="row"><span>Funded by</span><span class="mono">${h.funder?esc(short(h.funder)):h.busy?'old wallet':'unknown'}</span></div>
+    <div class="row"><span>Funded by</span><span class="mono">${h.funder?addrTag(h.funder):h.busy?'old wallet':'unknown'}</span></div>
     <div class="row"><span>First SOL</span><span>${h.fundSol?h.fundSol.toFixed(3)+' SOL':'–'}</span></div>
     <div class="row"><span>Funded on</span><span>${esc(fmtTime(h.fundTime))}</span></div>`}
     ${walletLinks(h.addr)}`;
@@ -589,23 +597,23 @@ async function trace(addr,levels){
 }
 function renderT(){
   $('empty2').hidden=true;
-  const nodes=[{id:T.addr,r:22,fill:'#BC9459',label:'You',tip:`<b>Target wallet</b><br>${esc(short(T.addr))}`}],links=[];
+  const nodes=[{id:T.addr,r:22,fill:'#BC9459',label:'You',tip:`<b>Target wallet</b><br>${addrTag(T.addr)}`}],links=[];
   T.chain.forEach((c,i)=>{nodes.push({id:c.from,r:16-i*2,fill:c.busy?'transparent':'#4D2B17',stroke:'#BC9459',sw:2,dash:c.busy?'4 3':null,label:'L'+(i+1),labelInk:'#fff',
-    tip:`<b>Level ${i+1} funder</b><br>${esc(short(c.from))}<br>Sent ${c.sol?c.sol.toFixed(3):'?'} SOL<br>${esc(fmtTime(c.time))}${c.busy?'<br>Likely exchange':''}`,c});
+    tip:`<b>Level ${i+1} funder</b><br>${addrTag(c.from)}<br>Sent ${c.sol?c.sol.toFixed(3):'?'} SOL<br>${esc(fmtTime(c.time))}${c.busy?'<br>Likely exchange':''}`,c});
     links.push({source:c.to,target:c.from,kind:'funded'})});
   T.siblings.forEach(s=>{nodes.push({id:s.addr,r:Math.min(16,6+Math.sqrt(s.sol)*3),fill:'color-mix(in srgb,#BC9459 45%,#fff)',s,
-    tip:`<b>Also paid by L1</b><br>${esc(short(s.addr))}<br>${s.sol.toFixed(3)} SOL in ${s.times} transfer${s.times>1?'s':''}`});
+    tip:`<b>Also paid by L1</b><br>${addrTag(s.addr)}<br>${s.sol.toFixed(3)} SOL in ${s.times} transfer${s.times>1?'s':''}`});
     links.push({source:s.addr,target:T.chain[0].from,kind:'funded'})});
   graphT.draw(nodes,links);
   $('sideT').innerHTML=`
   <div class="card">${T.sample?'<p class="muted" style="margin:0 0 6px">Sample data</p>':''}<h3>Target</h3><div class="mono">${esc(T.addr)}</div>${walletLinks(T.addr)}</div>
   <div class="card"><h3>Funding path</h3>
-    ${T.chain.map((c,i)=>`<div class="row"><span>Level ${i+1}</span><span class="mono">${esc(short(c.from))}</span></div><div class="muted" style="margin-bottom:6px">${c.sol?c.sol.toFixed(3)+' SOL · ':''}${esc(fmtTime(c.time))}${c.busy?' · likely exchange':''}</div>`).join('')||'<p class="muted" style="margin:0">No funder found.</p>'}
+    ${T.chain.map((c,i)=>`<div class="row"><span>Level ${i+1}</span><span class="mono">${addrTag(c.from)}</span></div><div class="muted" style="margin-bottom:6px">${c.sol?c.sol.toFixed(3)+' SOL · ':''}${esc(fmtTime(c.time))}${c.busy?' · likely exchange':''}</div>`).join('')||'<p class="muted" style="margin:0">No funder found.</p>'}
     ${T.stop?`<p class="muted">${esc(T.stop)}</p>`:''}
   </div>
   <div class="card"><h3>Likely same owner (${T.siblings.length})</h3>
     <p class="muted" style="margin:0 0 6px">Other wallets the direct funder sent SOL to (last 100 transactions).</p>
-    ${T.siblings.map(s=>`<div class="row"><span class="mono">${esc(short(s.addr))}</span><span>${s.sol.toFixed(2)} SOL</span></div>`).join('')||'<p class="muted" style="margin:0">None found.</p>'}
+    ${T.siblings.map(s=>`<div class="row"><span class="mono">${addrTag(s.addr)}</span><span>${s.sol.toFixed(2)} SOL</span></div>`).join('')||'<p class="muted" style="margin:0">None found.</p>'}
   </div>
   <div class="card ai"><h3>AI analyst</h3><div id="aiT"><p class="muted">Ask the AI to explain this wallet's connections.</p></div><div class="btns"><button id="aiTBtn">Explain</button></div></div>
   <div class="card" id="detail2" hidden></div>`;
